@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.4
+
+- Filled in the official connector addresses for Microsoft 365, Gmail and Google Calendar.
+
+## 3.0.3
+
+- Added listing details to the manifest: icon, documentation link and support link, next to the privacy policy link.
+
 ## 3.0.2
 
 - Replaced two outlines in the connector reference with plain sentences.

@@ -10,15 +10,15 @@
     },
     "microsoft 365": {
       "type": "http",
-      "url": ""
+      "url": "https://microsoft365.mcp.claude.com/mcp"
     },
     "google calendar": {
       "type": "http",
-      "url": ""
+      "url": "https://calendarmcp.googleapis.com/mcp/v1"
     },
     "gmail": {
       "type": "http",
-      "url": ""
+      "url": "https://gmailmcp.googleapis.com/mcp/v1"
     }
   }
 }

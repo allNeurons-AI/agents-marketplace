@@ -1,7 +1,7 @@
 {
   "name": "allneurons-productivity",
   "displayName": "allNeurons Productivity",
-  "version": "3.0.2",
+  "version": "3.0.4",
   "description": "Four weekday assistants for any company: Daily Brief (morning email), Call Prep (private prep blocks before external calls), Follow-Ups (drafted replies, never sent) and Competitive Insights (weekly report). Works with Microsoft 365 or Google Workspace, plus Slack, Teams, Google Chat, Jira, GitHub, Linear, Asana and CRMs. Nothing to configure: it works through the connectors you already use.",
   "author": {
     "name": "allNeurons",
@@ -24,5 +24,8 @@
   ],
   "homepage": "https://allneurons.ai",
   "repository": "https://github.com/allNeurons-AI/agents-marketplace",
-  "privacyPolicyUrl": "https://allneurons.ai/privacy-policy"
+  "privacyPolicyUrl": "https://allneurons.ai/privacy-policy",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/allNeurons-AI/agents-marketplace#readme",
+  "supportUrl": "https://github.com/allNeurons-AI/agents-marketplace/issues"
 }

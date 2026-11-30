@@ -56,7 +56,7 @@ Next: {the one thing you need to do, max 15 words}<br>
 
 ## How the body is sent
 
-Built by `assets/email_compose.py compose --kind follow_ups` and sent as composed, with **`bodyType: "html"`**. The send tool defaults to text; a body sent without it shows every tag. `validate` refuses a body whose counts do not match its lists.
+Written as HTML and sent with **`bodyType: "html"`**. The send tool defaults to text; a body sent without it shows every tag. Check that the counts match the lists before sending.
 
 ## Rules
 

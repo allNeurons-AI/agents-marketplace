@@ -33,12 +33,12 @@ The Microsoft 365 tools strip every `style=`, colour, font size, border and back
 <h3>Ask</h3>                                                         omit if there's no real question
 <p>{one question}</p>
 <hr>
-<p>Full briefing: <a href="{verified webUrl}">{filename}.pdf</a></p>        the read-back-verified link, filename as text
+<p>Full briefing: <a href="{verified webUrl}">{document name}</a></p>        the read-back-verified link, filename as text
 <p><em>allNeurons Productivity v{installed version}</em></p>          the skill version, on every prep block
 <p><em>ref: call-prep/{call key}</em></p>                 always last, one line
 ```
 
-**The version line.** Every prep block names the plugin version that booked it, so a block on the calendar says which release made it (the same `allNeurons Productivity v<X.Y.Z>` every email already carries). The value is the version the run confirmed in shared §1 step 2a (`1.15.0`, or `(unknown)` when `plugin.json` could not be read). It is the card's `version` field; `call_prep_card.py compose` refuses a card without one and `audit` fails a stored block that lacks the line (an older block is repaired in place on its next update). It sits **just above** the `ref:` line, which stays last.
+**The version line.** Every prep block names the plugin version that booked it, so a block on the calendar says which release made it (the same `allNeurons Productivity v<X.Y.Z>` every email already carries). The value is the version the run confirmed in shared §1 step 2a (`1.15.0`, or `(unknown)` when `plugin.json` could not be read). A card without the line is incomplete, and a stored block that lacks it is repaired on its next update.
 
 **There is no date or meta line above the header.** The event already sits on its date, and the time is in header line 2. For a block booked for a day other than today, header line 2 reads `{Whose call} · {your role} · {Day D Mon}, {start–end}`.
 
@@ -64,7 +64,7 @@ Used only when `bodyType: "html"` is rejected (rule 3 above). Keep exactly the s
 5. **"Open with" is the only italic sentence** and has no source.
 6. **Leave out empty blocks.** Never write "no prior record" or "goal: none stated".
 7. **No raw system values.** Write "still unanswered", not `needsAction`.
-8. **No raw URLs.** The link text is the PDF filename.
+8. **No raw URLs.** The link text is the document name.
 9. **The `ref:` line is always last**, italic, one line, with the `allNeurons Productivity v<version>` line just above it.
 10. **Under 200 words** for the whole card.
 11. **No date or meta line at the top.**
@@ -75,12 +75,12 @@ Used only when `bodyType: "html"` is rejected (rule 3 above). Keep exactly the s
 - Prep block title: `Review call prep notes for {meeting name}` (the title the skill already books; the person and time are inside the card)
 - Failure email: `[Failed] Call prep — {what broke, in five words}`
 
-## The link is audited in the stored notes
+## The link is checked in the stored notes
 
-`assets/call_prep_card.py compose` writes the Full briefing line from the verified `webUrl` only (a local, sandbox or non-https path is refused), and `audit` re-reads the event and fails unless the stored notes hold that exact link, the filename as link text, the `allNeurons Productivity v<version>` line, the `ref:` line last and no visible markup. A card written without a verified URL says the briefing could not be linked and names where the PDF is saved; it never shows a fake link.
+Write the Full briefing line from the read-back-verified `webUrl` / `webViewLink` only (a local, sandbox or non-https path is never a link). After every create or update, read the event back: the stored notes must hold that exact link with the document name as link text, the `allNeurons Productivity v<version>` line, the `ref:` line last and no visible markup. A card written without a verified URL says the briefing could not be linked; it never shows a fake link.
 
 ## Checklist
-- [ ] `call_prep_card.py audit` passed on the notes read back from the calendar (link present and equal to the verified webUrl)
+- [ ] The notes read back from the calendar hold the verified link (equal to the URL the upload returned)
 
 - [ ] `bodyType: "html"` was sent, and the read-back shows a formatted body, not visible tags
 - [ ] No `style=` or other attributes except `href`
@@ -89,4 +89,4 @@ Used only when `bodyType: "html"` is rejected (rule 3 above). Keep exactly the s
 - [ ] "Your move" is the easiest thing to find
 - [ ] Every fact has a source tag on the same line
 - [ ] Empty blocks removed; nothing announces a missing fact
-- [ ] PDF linked by filename; the `allNeurons Productivity v<installed version>` line is present; `ref:` line last
+- [ ] Briefing linked by document name; the `allNeurons Productivity v<installed version>` line is present; `ref:` line last

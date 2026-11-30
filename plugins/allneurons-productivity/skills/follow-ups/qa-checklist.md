@@ -12,7 +12,7 @@ Run before any draft is created and again before the summary email is sent.
 - [ ] It is a reply on the real thread, saved as a draft. Nothing is sent to anyone.
 - [ ] It matches the user's writing fingerprint and lifts their signature verbatim.
 - [ ] Nothing is half-finished; no placeholder text remains.
-- [ ] Read back clean: no leading whitespace (`draft_sanitize.py check`), signature text intact, signature image attached or reported as not included.
+- [ ] Read back clean: no leading whitespace, signature text intact, signature image attached or reported as not included.
 - [ ] It does not ask for information the thread already contains.
 
 ## Summary email

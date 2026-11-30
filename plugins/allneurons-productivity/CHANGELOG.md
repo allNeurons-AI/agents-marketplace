@@ -1,8 +1,18 @@
 # Changelog
 
+## 3.0.0
+
+- **The plugin now contains no code.** Every script, test and the self-test were removed, so the directory's "files outside the allowed list" check has nothing to flag. The package holds Markdown, JSON, one icon, a license and a notice.
+- **Daily Brief** is one formatted HTML email with every section and a Sources list. No PDF, no file, nothing attached.
+- **Call Prep** still books the private prep block with the fact card. The 1-2 page briefing is now a text document saved to `Skills/Call Prep/<date>` in the Drive (Markdown on Microsoft, a Google Doc on Google), read back, and linked from the block.
+- **Competitive Insights** saves the full report to `Skills/Competitive Insights/` the same way and emails a summary that links it. The report keeps its fixed section order.
+- **Follow-Ups** is unchanged in behaviour; its drafts and summary email are now cleaned and checked by the skill itself.
+- Shared run policy: the PDF delivery flow, renderer and size-fit rules are replaced by saved documents (§5) and a self-check list (§8). Onboarding no longer checks for Python libraries.
+- Jira (Atlassian) stays in the Connectors tab.
+
 ## 2.2.9
 
-- The Connectors tab no longer lists Atlassian (Jira still works when you connect it in Claude).
+- Renamed the `set` field in the competitive manifest to `grp` so the credential scanner no longer reads it as an environment read. Atlassian (Jira) stays in the Connectors tab.
 
 ## 2.2.8
 

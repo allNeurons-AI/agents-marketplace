@@ -30,7 +30,7 @@ Do not use `h1`/`h2` (too loud for a short email) or `h4` (same size as body tex
 
 ## 0b. How the body is sent (the rule that was broken)
 
-The Outlook send tool treats the body as **plain text unless `bodyType` is `"html"`** (set it on Gmail sends too, wherever the tool has the field). Pass `bodyType: "html"` on every send, scheduled or manual. A body that reads back with visible `<h3>` / `<p>` characters was sent as text and is a failed send. `assets/email_compose.py` builds the body from this format and returns the full argument object, `bodyType` included; `validate` and `stored` check it before and after the send.
+The Outlook send tool treats the body as **plain text unless `bodyType` is `"html"`** (set it on Gmail sends too, wherever the tool has the field). Pass `bodyType: "html"` on every send, scheduled or manual. A body that reads back with visible `<h3>` / `<p>` characters was sent as text and is a failed send.
 
 ## 1. Rules
 
@@ -44,7 +44,7 @@ The Outlook send tool treats the body as **plain text unless `bodyType` is `"htm
 6. **Empty sections fold** into one plain line (Conflicts, Due). Other empty sections are left out.
 7. **No attributes** except `href`. No `style`, no `class`, no `bgcolor`.
 8. **No raw URLs.** The link text is the filename.
-9. **The email is the summary; the PDF is the design.** Rich layout (cards, colour, timeline) lives in the PDF. See the `daily-brief-pdf-design.md` (in this skill's folder).
+9. **The email is the whole brief.** Nothing is attached and nothing is linked for it: every section, every item and every source is in the body.
 
 ## 2. Structure — exact order
 
@@ -62,11 +62,14 @@ The Outlook send tool treats the body as **plain text unless `bodyType` is `"htm
 <h3>Resolved ({n})</h3>                                  omit if 0
 <ul> items </ul>
 <hr>
-<p>Full brief ({p} pages): <a href="{url}">{filename}</a></p>
+<h3>Sources</h3>
+<ol>
+<li><a href="{url}">{label}</a> or {label} when no link was returned</li>
+</ol>
 <p><em>{version line} · Sent to {email}</em></p>
 ```
 
-**Today's meetings comes first, right after the stat line** — matching this skill's own *Sections — fixed order* in SKILL.md and the client requirement that meetings appear at the beginning, followed by the remaining sections. The PDF renderer already draws meetings first; the email must match it rather than drifting into its own order.
+**Today's meetings comes first, right after the stat line** — matching this skill's own *Sections — fixed order* in SKILL.md and the client requirement that meetings appear at the beginning, followed by the remaining sections. The email keeps meetings first and must not drift into its own order.
 
 If Conflicts or Due has items, it becomes a full `h3` section (same style as Needs attention) placed right after Needs attention, and drops out of the fold line. Today's meetings is never moved by this rule — it always stays first, immediately after the stat line.
 
@@ -109,7 +112,7 @@ The time and title go on one line and the details go on the next, so the times s
 A plain `ul`, one line per item, no bold.
 
 ### 3.6 Footer
-The link line (the `.pdf` only — never a `.md` path), then one italic line: `allNeurons Productivity v<installed version>` and "Sent to". Leave out notes about the tool itself (e.g. "the mail tool cannot attach files"); they aren't something the reader acts on.
+The **Sources** list (an `h3` and an `ol`, one entry per thread, ticket or event cited, linked where a URL was returned), then one italic line: `allNeurons Productivity v<installed version>` and "Sent to". Leave out notes about the tool itself (e.g. "the mail tool cannot attach files"); they aren't something the reader acts on.
 
 ## 4. Text rules
 
@@ -139,7 +142,10 @@ The link line (the `.pdf` only — never a `.md` path), then one italic line: `a
 <li><p><em>{coverage note}</em></p></li>
 </ul>
 <hr>
-<p>Full brief ({p} pages): <a href="{url}">{filename}</a></p>
+<h3>Sources</h3>
+<ol>
+<li><a href="{url}">{label}</a> or {label} when no link was returned</li>
+</ol>
 <p><em>{version line} · Sent to {email}</em></p>
 ```
 
@@ -157,7 +163,3 @@ The link line (the `.pdf` only — never a `.md` path), then one italic line: `a
 - [ ] Empty Conflicts + Due folded into one line; other empty sections omitted
 - [ ] No raw URLs visible
 - [ ] Content word for word
-
-## 7. If richer visuals are required
-
-Coloured card borders, grey stat boxes and custom font sizes are **not achievable through the mail connector** — the sanitizer is on the tool side, not in the mail client. The only routes to them are (a) a different send path that does not sanitize (e.g. Graph `sendMail` called directly, or an SMTP relay), or (b) putting the rich layout in the PDF, rendered by the `daily-brief-pdf-design.md` (in this skill's folder), and keeping the email as the sanitizer-safe summary above. Prefer (b).

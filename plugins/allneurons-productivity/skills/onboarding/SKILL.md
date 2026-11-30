@@ -5,7 +5,7 @@ description: "Schedules the weekday skills: Call Prep 4 AM, Daily Brief 6 AM, Fo
 
 # allNeurons Productivity Onboarding
 
-**Version:** 2.2.9. **Plugin:** allneurons-productivity.
+**Version:** 3.0.0. **Plugin:** allneurons-productivity.
 
 ## What this skill does
 
@@ -103,15 +103,13 @@ Call Prep preps **today's** calls at 04:00, early enough that even an 8 AM call 
 
 Everything else — deadlines, rate-limit backoff, coverage floors, correctness gates, the classification rule, delivery and attachment handling — lives in the skill and in `references/run-policy.md`, which are **real plugin content and therefore update the moment the plugin updates.** **So a plugin update reaches a live schedule completely on its own** — the next scheduled run follows the newly installed files, with no write to the task, no **Update task** card, and nobody involved. Re-running onboarding is never required after an update; it is only for changing settings or clearing duplicates.
 
-**Never put `${CLAUDE_PLUGIN_ROOT}` in a task prompt.** That placeholder resolves in *plugin* skill content; a scheduled task is stored outside plugin content, so it would be passed through as a literal path and the run would fail to find the renderer. Task prompts say *what* to do; the skill supplies the path.
+**Never put `${CLAUDE_PLUGIN_ROOT}` in a task prompt.** That placeholder resolves in *plugin* skill content; a scheduled task is stored outside plugin content, so it would be passed through as a literal path and the run would fail to find its reference files. Task prompts say *what* to do; the skill supplies the path.
 
 ## Version reconciliation
 
-**Read the installed version at the start of every run** — for the Step 7 report only:
+**Read the installed version at the start of every run** — for the Step 7 report only.
 
-```bash
-python3 -c "import json;print(json.load(open('${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json'))['version'])"
-```
+Read `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` with the file-read tool and take its `version` field.
 
 **Never write the version into a task** — not into the prompt, not into the description, not into the title. A version inside a stored task is exactly what used to make it go stale and force a rewrite after every update; without one, there is nothing to reconcile when the plugin updates (shared §14).
 
@@ -177,7 +175,7 @@ For each target, scan the available-skills list and take the first match:
 1. Normalized post-colon name **equals** the normalized target.
 2. Normalized post-colon name **ends with** the normalized target.
 3. Same two checks after stripping a leading `productivity-` from **both** sides before normalizing. This covers `productivity:daily-brief` naming. Strip the hyphenated segment, never bare letters from the normalized string.
-4. **Only among candidates whose namespace is in the recognized family above**, normalized post-colon name **contains** the distinctive tokens — `dailybrief`, `followup`, `callprep` — and **exactly one such in-family candidate** matches. Never guess between two candidates, and **never apply this rule to a candidate outside the recognized family, no matter how closely its name matches** — a skill called `daily-brief` living inside some other, unrelated plugin (for example one named `anthropic-skills`, or any third-party plugin) is not this plugin under another name, and matching it here is exactly the bug this rule exists to prevent: a real run once resolved `daily-brief` to an unrelated example skill from a different plugin because both names happened to contain `dailybrief`, and the different skill has no house renderer, no shared layout, and produced a brief in the wrong format with no warning. Note `followup` also matches `follow-ups`, which is the correct skill — **within the family only**.
+4. **Only among candidates whose namespace is in the recognized family above**, normalized post-colon name **contains** the distinctive tokens — `dailybrief`, `followup`, `callprep` — and **exactly one such in-family candidate** matches. Never guess between two candidates, and **never apply this rule to a candidate outside the recognized family, no matter how closely its name matches** — a skill called `daily-brief` living inside some other, unrelated plugin (for example one named `anthropic-skills`, or any third-party plugin) is not this plugin under another name, and matching it here is exactly the bug this rule exists to prevent: a real run once resolved `daily-brief` to an unrelated example skill from a different plugin because both names happened to contain `dailybrief`, and the different skill has no shared layout, and produced a brief in the wrong format with no warning. Note `followup` also matches `follow-ups`, which is the correct skill — **within the family only**.
 
 Ties at the same tier: prefer a namespace normalizing to `productivitysuite` or `productivity`; otherwise take the first. Record the resolved name verbatim.
 
@@ -191,9 +189,9 @@ Never fail silently and never leave the person without a next step. Name the cau
 |---|---|---|
 | **No scheduling tool** (plain claude.ai chat or Claude Code, or scheduled tasks turned off by the admin or the user) | "Recurring runs need Cowork with Scheduled tasks turned on. Ask your admin to enable Scheduled tasks, or open this in Cowork." | Every skill runs on demand: say "daily brief", "prep my calls", "find my follow-ups" or "competitive insights". |
 | **Cloud runs not available** ("Run Cowork in the cloud" is off, common on Enterprise) | "Scheduled runs only fire while your computer is awake and the Claude app is open. To run while you are away, ask your admin to turn on Run Cowork in the cloud." | Tasks are still created and run locally. |
-| **Sending email is blocked** (the admin has removed the send permission on Outlook or Gmail) | "Your admin has blocked sending email, so reports cannot be emailed to you. Ask them to allow the Mail send permission for the connector." | Skills still build the PDF, save it to your Drive and show the link in the chat. Follow-Ups drafts only need draft access and still work. |
-| **Code execution and file creation is off** | "PDFs need Code execution and file creation. Ask your admin to turn it on." | The brief and reports are delivered as text in the chat. |
-| **Drive writes are blocked or fail** | "Saving the PDF to your Drive failed. Ask your admin to allow file creation for the Drive connector." | The summary is shown in the chat with the exact error. |
+| **Sending email is blocked** (the admin has removed the send permission on Outlook or Gmail) | "Your admin has blocked sending email, so reports cannot be emailed to you. Ask them to allow the Mail send permission for the connector." | Skills still write the briefing or report, save it to your Drive and show the link in the chat. Follow-Ups drafts only need draft access and still work. |
+| **Code execution and file creation is off** | "Saving briefings and reports needs file creation. Ask your admin to turn it on." | The email and the drafts still work; briefings and reports are shown in the chat. |
+| **Drive writes are blocked or fail** | "Saving the document to your Drive failed. Ask your admin to allow file creation for the Drive connector." | The summary is shown in the chat with the exact error. |
 | **A required connector is missing** | The Connect card from the connector gate. | Connect the missing tool in Claude's Connectors settings, then run onboarding again. |
 
 Say each message once, in plain words, with no internal tool names.
@@ -266,14 +264,6 @@ Then note *how* you were invoked, because it changes what Step 1 does:
 - The scheduled-tasks list action — note which in-scope tasks already exist, matched by task ID **or exact title** (that decides create vs update, and more than one match for a skill is a duplicate to delete) **and which of their legacy IDs from *Migration* are present** (that decides what to delete).
 - The `plugin.json` version read above.
 - `date`, for the timezone — **`date +%Z` and `date +%z` together**, so both the name and the offset are captured.
-- **One dependency check**, reporting each package separately, because they fail differently:
-  ```bash
-  python3 -c "
-  for m in ('reportlab','pypdf','pypdfium2'):
-      try: __import__(m); print(m,'ok')
-      except ImportError: print(m,'MISSING')"
-  ```
-  A combined `import reportlab, pypdf` cannot tell which one failed, and the two have very different consequences (see the table).
 
 **When `call-prep` is in scope** (full mode, or single-skill mode targeting it), add one more read to this same batch: a drive read of `Skills/Call Prep/call-prep-settings.txt`. This is reading one small settings file to check whether a `prep scope:` line already exists — it is not a calendar read or an email read, so it does not violate Ground rule 2. **If the file is missing, or has no `prep scope:` line, note it** — "no Call Prep preference on record — the new preference card will be shown in Step 4." **If it already has one, note that too** — "Call Prep preference already on record — not re-asked." Skip this read entirely when Call Prep is out of scope.
 
@@ -293,7 +283,7 @@ Then check the connector roles, **by tool name only**. A role is present if a to
 |---|---|---|
 | **Mail** | **Outlook / Microsoft 365 Mail** · **Gmail** | **The heaviest loss.** Mail is where the Daily Brief and Follow-Ups *deliver*, so with none connected neither arrives at all. It is also Follow-Ups' entire subject matter: no mailbox means **no drafts**, not merely no delivery. And it is half of the Daily Brief's already-handled check, so items you have answered by email will read as still open. Call Prep still delivers — it books calendar blocks — but loses the email history that gives an account its real status, and loses its failure report, which then shows up only as a calendar marker. |
 | **Calendar** | **Outlook / Microsoft 365 Calendar** · **Google Calendar** | **Nothing runs without it.** Call Prep has no meetings to classify and nowhere to book; The Daily Brief loses every meeting, the timeline and all conflict detection, which is most of what a 6 AM brief is for. Follow-Ups still runs, without the meeting signal. |
-| **Drive** | **SharePoint** · **OneDrive** · **Google Drive** | Where every rendered document is stored and linked from. Call Prep's briefings have nowhere to live, so its prep blocks have nothing to link to, and the Daily Brief has no PDF link to send. It is also Call Prep's research source for proposals, SOWs, security reviews and prior briefings. |
+| **Drive** | **SharePoint** · **OneDrive** · **Google Drive** | Where saved documents are stored and linked from. Call Prep's briefings have nowhere to live, so its prep blocks have nothing to link to,  It is also Call Prep's research source for proposals, SOWs, security reviews and prior briefings. |
 
 ### Tier 2 — recommended, reported not asked
 
@@ -302,19 +292,11 @@ Each of these makes the output materially better. **None of them blocks anything
 | Role | Any one of | What you lose without it |
 |---|---|---|
 | **Tracking / tickets** | **Jira** · **GitHub** · **Linear** · **Asana** · **ClickUp** | The Daily Brief's *Due today & overdue* falls back to an email and chat keyword sweep, so **undated open work goes unreported entirely** — the commonest silent gap. Call Prep also loses ticket status as evidence for whether a commitment is genuinely still open. **This is the one Tier 2 role worth connecting before the first run**, because what it covers nothing else covers. |
-| **Call intelligence / transcripts** | a meeting-recording or transcript connector | Call Prep's highest-value source. Briefs still render, noticeably thinner — no record of what was actually promised, no objections as they were really phrased, none of the words the other side used for their own problem. |
+| **Call intelligence / transcripts** | a meeting-recording or transcript connector | Call Prep's highest-value source. Briefings are still written, noticeably thinner — no record of what was actually promised, no objections as they were really phrased, none of the words the other side used for their own problem. |
 | **CRM** | **Salesforce** · **HubSpot** · **Pipedrive** | No stage, amount, renewal date or last-activity signal, so Call Prep's call-at-a-glance strip is largely empty and Follow-Ups cannot rank by deal proximity. |
 | **Chat** | **Slack** · **Microsoft Teams** · **Google Chat** | A large share of real asks live in chat, and none of them will be seen. The Daily Brief loses its chat sweep — the source of most *Needs attention* items. Follow-Ups' 10-day coverage floor drops from three sources to two, so a promise made in chat is invisible. Call Prep loses the internal chatter that usually holds an account's real status. **The most valuable of the optional roles.** |
 | **Web search** | always available | No public signal — news, funding, leadership moves. The brief says "no recent public signal found" and leans on internal history, which is usually the better source anyway. |
 
-### Tier 2 — the renderer's Python packages
-
-| Package | Missing means |
-|---|---|
-| **`reportlab`** | **No PDF at all.** Daily Brief and Call Prep fall back to content inline in the email body — still delivered, just not as a document. |
-| **`pypdf`** | PDFs still render; the renderer falls back to a weaker self-check. Worth fixing, not urgent. |
-
-Required Python libraries, pinned: reportlab 5.0.1, pypdf 6.17.0 and pypdfium2 5.13.0, installed with pip (see https://pip.pypa.io/en/stable/cli/pip_install/) (`pypdfium2` is optional — it adds the near-empty-page check).
 
 ### Timezone — resolved, never asked
 
@@ -388,7 +370,7 @@ Substitute `{{SKILL}}` (the resolved name), `<target>` and `<tokens>` per skill,
 >
 > This is an unattended scheduled run — which is what makes the weekend exit below correct here, and is also why it must never be applied to a person invoking the skill by hand. **Safety floor, which holds regardless of anything else:** (1) before any other tool call, compute the weekday in {{TIMEZONE}} and exit immediately with no output if it is Saturday or Sunday — `<WEEKEND NOTE>`; (1a) always run on the currently installed plugin: confirm its version read-only as the **installed** `references/run-policy.md` §14 says, and never update, recreate or delete this or any scheduled task, never invoke onboarding and never wait on an Update task card, keeping `TIMEZONE` and `DELIVERY_EMAIL` exactly as above; (1b) then run `references/connector-prerequisite.md` — Calendar, Mail and Drive (Microsoft 365 or Google Workspace) are mandatory, and a missing or unusable one stops this run with no output beyond what that file specifies; (2) send exactly one email, to `{{USER_EMAIL}}` and no one else, with no cc and no bcc; (3) never send any outward-facing message to anyone else, under any circumstance; (4) never ask a question, never offer to schedule anything (a scheduled task offering to schedule itself is absurd — shared §10's offer is for manual runs only), never pause for permission to read a connected source.
 >
-> The skill's own SKILL.md, `references/connector-prerequisite.md` and `references/run-policy.md` carry the complete run contract — deadlines and time budgets, rate-limit backoff, coverage floors and caps, the correctness gates, status verification, rendering, and delivery and attachment handling. **Follow them exactly as written there.** They are the current version of those rules; this prompt deliberately does not restate them, so do not treat its brevity as permission to simplify the run.
+> The skill's own SKILL.md, `references/connector-prerequisite.md` and `references/run-policy.md` carry the complete run contract — deadlines and time budgets, rate-limit backoff, coverage floors and caps, the correctness gates, status verification, and delivery handling. **Follow them exactly as written there.** They are the current version of those rules; this prompt deliberately does not restate them, so do not treat its brevity as permission to simplify the run.
 
 | Task ID | Cron | `<target>` | `<tokens>` | `<MODE LINE>` | `<WEEKEND NOTE>` |
 |---|---|---|---|---|---|
@@ -399,10 +381,10 @@ Substitute `{{SKILL}}` (the resolved name), `<target>` and `<tokens>` per skill,
 
 **Descriptions** (no version suffix — a version in the description would be stale after the next update):
 
-- `allNeurons Productivity Daily Brief` — Weekday 6 AM briefing: today's meetings, conflicts, what's due, open asks, emailed as one PDF.
+- `allNeurons Productivity Daily Brief` — Weekday 6 AM briefing: today's meetings, conflicts, what's due, open asks, sent as one email.
 - `allNeurons Productivity Follow-Ups` — Weekday 4 PM sweep: finds who needs a follow-up, drafts replies in your voice, never sends.
 - `allNeurons Productivity Call Prep` — Weekday 4 AM prep: a private prep block before each external call today, with the dossier linked.
-- `allNeurons Productivity Competitive Insights` — Monday 7 AM report: what your tracked competitors did this week, what it means, what to do, emailed as one PDF.
+- `allNeurons Productivity Competitive Insights` — Monday 7 AM report: what your tracked competitors did this week, what it means, what to do, sent as one email.
 
 **Step 7 — Report, then the permissions instructions. Nothing else.**
 
@@ -414,7 +396,7 @@ Order it by what it actually costs the client:
 
 1. **Any Tier 1 gap first, in bold** — mail, calendar or chat — with the impact, and the fact that they chose to continue. This is the record of an informed decision, so it belongs in writing rather than only on a card that has been dismissed.
 2. **No tracker**, if that is the case, in one line: undated open work will go unreported until one is connected.
-3. **Everything else** in one line each, plainly. A missing renderer package belongs here, not at the top: it has a documented fallback.
+3. **Everything else** in one line each, plainly. A missing optional connector belongs here, not at the top: it has a documented fallback.
 
 End that block with one clause saying gaps close themselves — connect the tool and the next scheduled run picks it up, with no need to re-onboard.
 

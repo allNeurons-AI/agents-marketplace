@@ -1,15 +1,15 @@
 ---
 name: daily-brief
-description: "Weekday morning briefing: today's calendar, email, chat and open tickets in one PDF, with real scheduling conflicts, everything due or overdue, and a named owner and date on each item. Works with Microsoft 365 or Google Workspace, plus Slack and Jira. Use for a daily brief or day plan."
+description: "Weekday morning briefing: today's calendar, email, chat and open tickets in one email, with real scheduling conflicts, everything due or overdue, and a named owner and date on each item. Works with Microsoft 365 or Google Workspace, plus Slack and Jira. Use for a daily brief or day plan."
 ---
 
 # allNeurons Productivity Daily Brief
 
-**Version:** 2.2.9. **Plugin:** allneurons-productivity.
+**Version:** 3.0.0. **Plugin:** allneurons-productivity.
 
 ## What this skill does
 
-Builds one weekday morning PDF: today's meetings, real scheduling conflicts with a suggested fix, and everything due or overdue, each item with a named owner, a date and a verified status, then emails it to the user.
+Builds one weekday morning email: today's meetings, real scheduling conflicts with a suggested fix, and everything due or overdue, each item with a named owner, a date and a verified status, sent to the user.
 
 ## Jobs to be done
 
@@ -18,11 +18,11 @@ Builds one weekday morning PDF: today's meetings, real scheduling conflicts with
 
 ## Triggers and inputs
 
-Triggers: "daily brief", "what's on my day", "what's due today", "conflict check", or the 6 AM weekday task. Inputs: calendar, inbox, chat, tickets, and the Drive folder for the PDF.
+Triggers: "daily brief", "what's on my day", "what's due today", "conflict check", or the 6 AM weekday task. Inputs: calendar, inbox, chat, tickets, .
 
 ## Orchestration
 
-Connector gate, weekday guard (scheduled runs only), gather calendar, mail, chat and tickets in batches, verify each item across channels, render the PDF, upload and read back, send one email with the verified link (attached too when the mail tool can attach), then the one-time schedule offer on a manual run.
+Connector gate, weekday guard (scheduled runs only), gather calendar, mail, chat and tickets in batches, verify each item across channels, write the brief as one HTML email and send it, then the one-time schedule offer on a manual run.
 
 ## Guardrails
 
@@ -30,17 +30,17 @@ Sends one email per run, only to the signed-in user. Reads everything it can wit
 
 ## What not to do
 
-Do not email anyone else, send a second email, link a PDF that failed read-back, or report an item's status without verifying it.
+Do not email anyone else, send a second email, attach or link a file, or report an item's status without verifying it.
 
 ## QA
 
-Tick `qa-checklist.md`. The PDF is at most 4 pages, every source is listed, and the email is checked by `email_compose.py validate` before sending.
+Tick `qa-checklist.md`. Every section is present, every source is listed, and the email is checked against shared §8 before sending.
 
-**Read `${CLAUDE_PLUGIN_ROOT}/references/run-policy.md` first.** It owns the weekday guard, the rate-limit backoff policy, the status taxonomy and its cross-channel verification rule, mailbox resolution, the delivery contract, the connector table, the renderer exit codes, the universal ground rules, **§11, the house format every document and email follows**, and **§9, the writing rules — specific over general, front-loaded facts, and the banned hedges and filler — which apply to every line of this brief.** Everything below is what is specific to this skill. Do not restate the shared policy here — follow it.
+**Read `${CLAUDE_PLUGIN_ROOT}/references/run-policy.md` first.** It owns the weekday guard, the rate-limit backoff policy, the status taxonomy and its cross-channel verification rule, mailbox resolution, the delivery contract, the connector table, the self-check list, the universal ground rules, **§11, the house format every document and email follows**, and **§9, the writing rules — specific over general, front-loaded facts, and the banned hedges and filler — which apply to every line of this brief.** Everything below is what is specific to this skill. Do not restate the shared policy here — follow it.
 
 **Invoke this skill as `/allneurons-productivity:daily-brief`.** Plain English reaches it too (see the description above); the namespaced command is what to use in a runbook or when it matters that the right skill runs first time.
 
-**Run `${CLAUDE_PLUGIN_ROOT}/references/connector-prerequisite.md` FIRST — before the `date` call, before the weekday guard, before reading anything.** Calendar, Mail and Drive — each from Microsoft 365 or Google Workspace, in any mix — are all mandatory: any one missing or unusable and this skill **always renders Connect buttons** via the connector registry — `search_mcp_registry` with brand names and generic nouns for both providers (that file's Part 5), then one `suggest_connectors` call carrying every gap — and **stops**: no PDF, no email, no drafts, no partial run, and no scheduled task either — a schedule for a skill that cannot run fires every weekday and produces nothing. Connect what is missing, run it again, and that run offers the schedule. Written instructions are the fallback only when the session has no registry tool at all, never because a search came back empty. Chat is optional and never blocks. That file owns the roles, the probes, the five connection states, the status table and the card; this skill restates none of it.
+**Run `${CLAUDE_PLUGIN_ROOT}/references/connector-prerequisite.md` FIRST — before the `date` call, before the weekday guard, before reading anything.** Calendar, Mail and Drive — each from Microsoft 365 or Google Workspace, in any mix — are all mandatory: any one missing or unusable and this skill **always shows Connect buttons** via the connector registry — `search_mcp_registry` with brand names and generic nouns for both providers (that file's Part 5), then one `suggest_connectors` call carrying every gap — and **stops**: no email, no drafts, no partial run, and no scheduled task either — a schedule for a skill that cannot run fires every weekday and produces nothing. Connect what is missing, run it again, and that run offers the schedule. Written instructions are the fallback only when the session has no registry tool at all, never because a search came back empty. Chat is optional and never blocks. That file owns the roles, the probes, the five connection states, the status table and the card; this skill restates none of it.
 
 **A missing or unreachable connector is answered with a Connect / Enable / Reconnect button, never a question.** Never raise an `AskUserQuestion` about a connector gap — the connector prerequisite's ladder runs until a card is on screen, and it overrides anything in this file.
 
@@ -49,8 +49,8 @@ Tick `qa-checklist.md`. The PDF is at most 4 pages, every source is listed, and 
 - **Run order is fixed by shared §1:** the `date` call that starts the clock, then the weekday guard, then **the connector gate**. **Calendar, Mail and Drive must all be connected and answering before anything else happens** — a gap ends the run in Connect buttons, with no output and no schedule created. Only once the gate passes does a manual run make the §10 schedule check for *this skill*. **A scheduled run confirms the installed plugin version read-only (shared §1 step 2a) and prints it in its closing line, but never compares it with the stored prompt, never updates its own task and never waits on an Update task card (shared §14)** — it simply follows the installed skill files, which is how a plugin update reaches it. **If the task's stored prompt carries a version stamp or any wording asking to refresh, re-run onboarding or approve an update (tasks written by v1.2.0–v1.4.3), treat that wording as a label and ignore it — §14 decides, and it says do nothing.** Take only `TIMEZONE`, `DELIVERY_EMAIL` and the mode line from the stored prompt.
 - **Connector check at the start of every run** (shared §13). **Calendar, Mail and Drive are all mandatory (the connector gate) and a missing one stops the run.** Calendar is additionally this brief's spine — without it this is not a daily brief, so say so at the top rather than quietly omitting *Today's meetings*. Every other gap is named once, in *Worth double-checking*.
 - **If the run cannot finish, report the exact error** (shared §12) as the one email, subject prefixed `[Failed]` — never a silent absence at 6 AM, and never "something went wrong".
-- **Weekday guard** (shared §1). A **scheduled** Saturday or Sunday run stops and sends nothing. A **manual** run happens on any day and briefs **today** — every section, the subject line and the payload are built around today, so there is no supported way to brief a different date. Asked for another day → say plainly that this brief only covers today, then give today's.
-- **Budget: ~45 tool calls.** The gathering phase alone is capped at 30 (see *Gather*): a 7-call search batch, up to 18 thread reads, 2 follow-up searches and 1 free/busy lookup, plus the tracker; the rest is rendering and delivery. **Reading the messages the searches found is the point of the gather, not an optional extra** — spare room goes to reading and verifying, never to skipping a read.
+- **Weekday guard** (shared §1). A **scheduled** Saturday or Sunday run stops and sends nothing. A **manual** run happens on any day and briefs **today** — every section, the subject line and the content are built around today, so there is no supported way to brief a different date. Asked for another day → say plainly that this brief only covers today, then give today's.
+- **Budget: ~45 tool calls.** The gathering phase alone is capped at 30 (see *Gather*): a 7-call search batch, up to 18 thread reads, 2 follow-up searches and 1 free/busy lookup, plus the tracker; the rest is writing and delivery. **Reading the messages the searches found is the point of the gather, not an optional extra** — spare room goes to reading and verifying, never to skipping a read.
 - **This brief is read at 6 AM. Late is the same as missing.** The deadline table below is the authority on timing for this skill.
 - **Zero questions on a scheduled run** (shared §6). On a **manual** run there is exactly one permitted question: the one-time offer to schedule **this skill**, per shared §10 — checked and asked **before the clock starts and before any gathering**, only when no scheduled task for this skill exists, and never twice. A yes hands off to `onboarding` in single-skill mode, which schedules this skill alone and leaves the other two untouched.
 - One email, to the user's work mailbox only (shared §5).
@@ -61,14 +61,14 @@ Tick `qa-checklist.md`. The PDF is at most 4 pages, every source is listed, and 
 |---|---|
 | **T+8 min** | Target — the search batch and the thread reads are done, cross-channel verification done. |
 | **T+15 min** | **Stop gathering.** No new searches, thread reads or follow-up lookups, even if something looks unfinished. Exception: a call already in rate-limit backoff keeps retrying (shared §3). Anything unverified is tagged **Needs confirmation**, never guessed. |
-| **T+18 min** | PDF rendered, uploaded, email sent. |
-| **T+21 min** | **Absolute ceiling.** Only reached if the PDF genuinely never finished rendering or uploading in time — send the brief inline in the email body with the real error, stop. **Not for a brief that rendered but ran long**: a PDF that exists, however many pages, is always uploaded and linked (see *Delivery*). |
+| **T+18 min** | Email written and sent. |
+| **T+21 min** | **Absolute ceiling.** Only reached if the email genuinely could not be finished in time: send what is verified, inline, with the real error, and stop. |
 
 **These numbers absorb the Microsoft concurrency cap (shared §3) and the thread-reading phase.** On a Microsoft stack, reading threads adds round trips (three Microsoft calls per message), not coverage cuts — **nothing was cut to pay for it.** A pure Google stack has no cap and finishes sooner.
 
 When the deadline cuts the run short, name what was skipped in *Worth double-checking*, with the real counts — `Ran out of time at 15 minutes. Read 6 of 11 shortlisted email threads and 2 of 5 chat messages; the other 5 email threads were not opened, so an ask in them may be missing from this brief.` — and still pass every section key, with empty lists for what you never reached.
 
-**A coverage note is a statement about the run, not a task. It is never drawn in the PDF** (`deliver_prepare.py` strips it); mention partial coverage once in the final reply instead. If it is kept in the payload it carries `"informational": true` and is the one kind of item exempt from the owner-and-deadline requirement below. It has no owner and no deadline; inventing one to satisfy the format would be fabrication. Never use that flag on a real task.
+**A coverage note is a statement about the run, not a task.** Keep partial coverage to one italic line in *Worth double-checking*, with no owner, date or status, and mention it once in the final reply. Inventing an owner and a deadline for it would be fabrication. Never use that exemption on a real task.
 
 ## Gather — search, then read, chunked to the Microsoft cap where one applies
 
@@ -148,7 +148,7 @@ This brief has previously surfaced "pending tasks" that were vague, misattribute
 
 ## Early exit
 
-After the batch: **no meetings, no pending asks, nothing due or overdue, and nothing resolved worth reporting** → send a 3-line plain-text email ("Clear day — no meetings, nothing due, no open asks") and stop. **No PDF.** **Resolved items block this exit**: a day whose only content is "these three things you were worried about are now closed" is worth a brief, and dropping them silently is the same class of bug as dropping an open one. Take this path whenever it applies; it is the fastest one.
+After the batch: **no meetings, no pending asks, nothing due or overdue, and nothing resolved worth reporting** → send a 3-line short email ("Clear day — no meetings, nothing due, no open asks") and stop. **Resolved items block this exit**: a day whose only content is "these three things you were worried about are now closed" is worth a brief, and dropping them silently is the same class of bug as dropping an open one. Take this path whenever it applies; it is the fastest one.
 
 ## Conflicts
 
@@ -166,15 +166,15 @@ Fix forms: a specific alternate slot; a short polite regrets note to the organiz
 
 ## Sections — fixed order, every run
 
-Headline (one real thing, or "clear day") · stat strip (the four counts, rendered as borderless cells — pass them as the `stats` object, never as one pipe-delimited string) · **Today's meetings** (every event, one line: time range, what, who, virtual/in-person) · **Needs attention** · **Conflicts** · **Due today & overdue** · **Worth double-checking** · **Resolved** · **Sources**.
+Headline (one real thing, or "clear day") · stat line (the four counts on one line) · **Today's meetings** (every event, one line: time range, what, who, virtual/in-person) · **Needs attention** · **Conflicts** · **Due today & overdue** · **Worth double-checking** · **Resolved** · **Sources**.
 
-Masthead, stat strip and the start of Today's meetings all belong on **page 1**. The renderer's layout puts them there, and its near-empty-page check catches a gross failure **when `pypdfium2` is installed and the brief runs to three or more pages** — so treat that check as a backstop, not a guarantee, and do not pad page 1 to satisfy it.
+The headline, the stat line and the start of Today's meetings open the email, in that order.
 
-**Section headings travel with their first item, so none strands itself at a page foot.** **The brief renders on the shared reading grid (§11):** the gutter carries each item's owner, due date and source; the column carries the title, the action and the body. So put the citation in `source`, never in `body` — the gutter already shows it, and repeating it spends the reading column on nothing.
+**Put each item's citation in its own source line, never in the body text.** The source line already carries owner, due date and source, so repeating the citation in the sentence wastes the reading line.
 
-**Two pages is the target, not a hard ceiling** (shared §8, exit 5). The brief is a morning scan, not a report, so aim to keep it there: keep **every meeting and every real conflict**, because those are the brief, then cut in this order — *Resolved* to the items the reader was actually worried about, *Needs attention* to the asks that genuinely need them, *Due today & overdue* to what is truly due or late, and one line per item throughout. **But a brief that is genuinely busy is allowed to run longer than 2 pages** — the renderer treats it as a soft target and still renders, keeps and attaches the PDF past it (a stderr warning, not a failure). **Never withhold the attachment, and never fall back to an inline-only email, because the brief ran long — length is never grounds to send no PDF.** Never answer length by shrinking type, and never drop a section silently: a heading with a one-line empty state is honest, an absent heading reads as "nothing here" when it may mean "never checked".
+**The brief is a morning scan, not a report.** Keep **every meeting and every real conflict**, because those are the brief, then cut in this order when it runs long: *Resolved* to the items the reader was actually worried about, *Needs attention* to the asks that genuinely need them, *Due today & overdue* to what is truly due or late, and one line per item throughout. A genuinely busy day is allowed to run long; never drop a real item to make it shorter.
 
-An empty section renders its heading plus a one-line empty state; **Sources** alone renders nothing when empty. Never omit a required key, never pad with invented items — a silently absent section reads as "nothing there" when it may mean "never checked", and that distinction is the entire point of *Worth double-checking*.
+An empty section keeps its heading plus a one-line empty state; **Sources** alone is left out when empty. Never omit a section, and never pad with invented items: a silently absent section reads as "nothing there" when it may mean "never checked", and that distinction is the entire point of *Worth double-checking*.
 
 ### Every actionable item names an owner and a deadline
 
@@ -194,103 +194,33 @@ Build a de-duplicated `sources` list as you go: **one entry per distinct thread,
 
 This is the traceability half of the pending-item gate above: if an item is in the brief, its source is in this list.
 
-## Build — emit JSON, call the renderer
+## Build — write the email body
 
-Renderer mechanics, exit codes and the one-rebuild-maximum rule live in shared §8. Two steps, once, no loop: write the structured object to a JSON file, then run
+Nothing runs code and nothing renders a file: the brief is the email. Write the body as HTML following `daily-brief-email-format.md` (this folder), sections in the fixed order above, every actionable item as a bold action, a detail line and an italic owner, deadline and source line, and a closing **Sources** list. `headline` and the stat line must carry content. Every section is present, with a one-line empty state when it has nothing.
 
-```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/assets/suite_pdf_design.py" \
-  --kind daily_brief \
-  --in  brief.json \
-  --out "Daily_Brief_$(date +%F).pdf"
-```
+Each item carries these fields, written into its lines:
 
-`headline` and `stats` must carry content. Every other key — `meetings`, `conflicts`, `due_today`, `worth_double_checking`, `needs_attention`, `resolved`, `sources` — must be **present**, though an empty list is fine. A missing key is exit 6.
+- **Conflicts**: what clashes, a **Suggested fix**, then action, owner, by-when and status.
+- **Due today & overdue**: the ticket or task, its due date and how late, then action, owner, by-when and status.
+- **Worth double-checking**: what could not be verified, then action, owner, by-when and status. A coverage note about the run itself ("chat asks were not swept this run") is not a task: write it as a single italic line with no owner, date or status.
+- **Needs attention**: the ask, its source, then action, owner, by-when and status.
+- **Resolved**: an item that looked outstanding but was verified resolved elsewhere belongs here, not tagged Completed inside Needs attention (shared §4). Closed, so no action, owner or status: one plain line saying what was found.
 
-```jsonc
-{
-  "title":    "Daily Brief — Tuesday, September 9",
-  "headline": "one real thing, or \"Clear day\"",
-  "stats":    { "Conflicts": 2, "Due today & overdue": 8,
-                "Needs attention": 9, "Resolved": 4 },
+**Sources:** one entry per distinct thread, ticket or calendar event the brief actually cites, as a descriptive label (`Jira ACME-3`, `Teams — #acme-account, thread with Jordan, 9 Sep`, `Calendar — Daily dev sync, 9:15 am`) with a real hyperlink where the connector returned a URL. Omit the link rather than invent one.
 
-  // Drives the "Today's meetings" list.
-  // start/end: "9:15", "2:30 pm", or minutes-from-midnight.
-  // kind: "conflict" | "back_to_back" | omitted.
-  "meetings": [
-    { "start": "9:15", "end": "9:35", "kind": "conflict",
-      "label": "9:15 – 9:35 am — Daily dev sync",
-      "who":   "14 attendees (organizer: Lohit)",
-      "format":"Virtual — Microsoft Teams" }
-  ],
-
-  // Every section below takes the same item shape, and each field has one
-  // place it renders (§11's grid): `action` leads the reading column in bold ·
-  // `owner` becomes the gutter label · `by_when` and `source` become gutter
-  // citations · `status` is a coloured tag on the title line · `fix` renders
-  // as the bold "Suggested fix:" line, conflicts only.
-  // All of action/owner/by_when/status are required on every item in the four
-  // actionable sections. None applies to resolved — those are closed.
-  "conflicts":             [ { "title": "...", "body": "...", "fix": "...",
-                                "action": "Send Acme the 3pm regrets note now",
-                                "owner": "Alex", "by_when": "before 2:45pm",
-                                "status": "Open" } ],
-  "due_today":             [ { "title": "ROOT-3 — ...",
-                                "meta": "Due Sep 4 · 5 days overdue · Status: Backlog",
-                                "action": "Close out ROOT-3 or post a status update",
-                                "owner": "Alex", "by_when": "today",
-                                "status": "Blocked" } ],
-  "worth_double_checking": [ { "body": "...",
-                                "action": "Confirm with Priya whether the export ran",
-                                "owner": "Alex",
-                                "by_when": "no stated deadline — flag today",
-                                "status": "Needs confirmation" },
-                              // A coverage note is a statement about the RUN,
-                              // not a task: no owner, no deadline, no status.
-                              // `informational` is what exempts it from the
-                              // accountability gate — without the flag this
-                              // item fails the render (exit 6).
-                              { "body": "Chat asks were not swept this run; an ask may be missing from this brief.",
-                                "informational": true } ],
-  "needs_attention":       [ { "title": "...", "body": "...",
-                                "source": "Teams, 5:04 am",
-                                "action": "Reply to Jordan's pricing question",
-                                "owner": "Alex", "by_when": "today",
-                                "status": "Open" } ],
-
-  // An item that LOOKED outstanding but was verified resolved elsewhere belongs
-  // HERE — not tagged Completed inside Needs attention (shared §4).
-  "resolved":              [ { "title": "Deploy pipeline flagged as failing",
-                                "body": "Raised in Teams at 9:04 am — thread shows it was fixed and confirmed at 9:41 am; no action needed." } ],
-
-  // One entry per distinct thread/ticket/event actually cited, de-duplicated.
-  "sources": [
-    { "label": "Teams — #acme-account, thread with Jordan, 9 Sep" },
-    { "label": "Jira ACME-3", "url": "https://example.atlassian.net/browse/ROOT-3" },
-    { "label": "Calendar — Daily dev sync, 9:15 am" }
-  ]
-}
-```
-
-The renderer owns US Letter and margins, the palette, sentence case, `KeepTogether` per item, headings glued to their first item, and the two-pass "Page X of Y" footer on every page.
+Then run the checks in shared §8 on the finished body: sections in order, counts that reconcile, an owner, date and status on every actionable item, no placeholder, no raw URL.
 
 ## Delivery
 
 Per shared §5, plus:
 
-- **Delivery is the single flow in shared §5 *The PDF delivery flow*: `assets/deliver_prepare.py --kind daily_brief --in brief.json --out-dir <dir> --name Daily_Brief_YYYY-MM-DD` (format gate, size-fit tier chain, `verify_pdf.py` on every part, one JSON manifest line) → upload each part to the Drive (SharePoint/OneDrive: the `.txt` as `content`; Google Drive: the `.b64` as `base64Content` with `disableConversionToGoogleType: true`) → read-back (`read_resource` / `get_file_metadata` + `read_file_content`) → take the returned link (`webUrl` / `webViewLink`) → send the email with that link.** **The upload and a read-back-verified link are mandatory whatever the size: a big brief is fitted automatically (full → flate → digest → digest2 → digest3 (all the same full colour design) → plain (design lost, last resort) (always one PDF; `--rung 1..4` after a stop)), never skipped.** The link is the delivery; attach the PDF as well only when the mail tool's schema exposes an attachment parameter this run.
-- **Build the email with `assets/email_compose.py`, never by hand, and send exactly what it produces.** The send tool's `bodyType` defaults to **text**: a run that leaves it out sends the whole formatted brief as one wall of visible tags. That is the "compact formatting missing in automatic runs" defect: the format file said what the body looks like and never said how it must be sent, and an unattended run re-deriving the markup each morning dropped it far more often than a person steering a manual one. So manual and scheduled runs now do the same three deterministic steps:
-  1. `python3 "${CLAUDE_PLUGIN_ROOT}/assets/email_compose.py" compose --kind daily_brief --in <brief.json with a "delivery" block: filename, verified link, pages or parts, address, version> --out send.json` (the same JSON the PDF is built from, so the email and the PDF cannot disagree; a clear day sets `"clear_day": true`);
-  2. `email_compose.py validate --kind daily_brief --in send.json --data <brief.json>` (exit 6 lists every defect: `bodyType` not html, a tag the sanitizer strips, Today's meetings missing or not first, one row per meeting, h3 counts equal list counts, no raw URL, no placeholder, closing line). **Never send on a non-zero exit.**
-  3. Send the arguments in `send.json` **as they are** (`to`, `subject`, `body`, `bodyType: "html"`), then read the sent message back and run `email_compose.py stored --in <stored body> --content-type <what the read-back reports>`: a body stored as text fails it. The format itself is specified in `daily-brief-email-format.md` (this folder); the composer implements it.
-- **Today's meetings is always present and always first.** The email shows one row per meeting (upcoming, then passed, then canceled) and the PDF opens it with the calendar day line: a strip with hour ticks and a block per meeting, overlaps and conflicts in red, so the day's shape is visible at a glance. Both are checked by the validators above and by `tests/test_daily_brief_format.py`.
-- **The PDF must be uploaded to the Drive and linked — every run, no exceptions.** Run the gate (`assets/verify_pdf.py <pdf> --text <txt> --b64 <b64>`), then upload to `Skills/Daily Brief/Daily_Brief_YYYY-MM-DD.pdf` (replace, never duplicate; `expectedBytes` where the tool has it), read it back, and put the returned link in the email. **Never upload the `.md`.** Length is never a reason to skip the PDF, and `safe_to_upload: false` / `paste_mode: null` is never a reason to skip the upload — it means run the tier chain. A link goes in the email only after the read-back passed (readback phrases, final `Page N of N`) and the returned name and size matched.
-- **Follow the delivery ladder in shared §5, in order: (0) save the PDF to this run's outputs with `SendUserFile` → (1) typed upload of the manifest's tier (`full` in the normal case) — always tried first → (2) on any non-result, re-run `deliver_prepare.py --start-tier <next tier>` and upload that (flate → digest → digest2 → digest3 (all the same full colour design) → plain (design lost, last resort) (always one PDF; `--rung 1..4` after a stop); each stop goes one tier smaller) → (3) inline email only if every rung and every tier failed, quoting the real tool message and naming where the PDF is saved.** Never skip a rung and never repeat the identical long transcription after a stop.
-- Subject: `Daily Brief — <Weekday>, <Month D>`.
-- Body: headline, the stat counts, one delivery line naming `Daily_Brief_YYYY-MM-DD.pdf` with its Drive link (a real hyperlink), plus "N pages" when multi-page; when the tier chain ended in `multipart`, one line per part — `Part k of N: Daily_Brief_YYYY-MM-DD_partkofN.pdf` with its own verified link — and a line saying every part is complete. **No `.md` file is named.**
-- Clear day → one short email saying so, no attachment needed (still composed by `email_compose.py`, still `bodyType: "html"`).
-- A required connector failing mid-run → log it and render from what came back. **Any mandatory role failing stops the run** — Calendar, Mail or Drive (the connector gate). Among the optional roles, none does.
-- Multi-page is fine, expected on a busy day, and never a reason to trim real content or to skip the PDF link.
+- **One email, to the user's work mailbox only**, subject `Daily Brief — <Weekday>, <Month D>`, sent with **`bodyType: "html"`**. The send tool treats the body as plain text unless that is set, and a body sent as text shows every tag. Set it on every send, scheduled or manual.
+- **Read the sent message back.** If it shows visible tags, it was stored as text: send one corrected copy with `bodyType: "html"` and say so in the final reply. Never claim delivery before the send call returned success (shared §5).
+- **Today's meetings is always present and always first** after the stat line: one row per meeting (upcoming, then passed, then canceled).
+- **Clear day** → one short email saying so, still `bodyType: "html"`.
+- **A required connector failing mid-run** → log it and write the brief from what came back. **Any mandatory role failing stops the run** (the connector gate); among the optional roles, none does.
+- Nothing is attached, uploaded or saved to the Drive.
+
 
 ## Final check before the email goes
 
@@ -309,26 +239,15 @@ Per shared §5, plus:
 
 Each rule exists because of something that happened or would cost the user.
 
-- **Do not attach, upload, link or name the `.md` file.** A real run uploaded it instead of the PDF and the recipient got no PDF. Only a file that passed `verify_pdf.py` and ends in `.pdf` leaves the machine.
-- **Do not send the email without `bodyType: "html"`, and do not hand-write the body.** Use `email_compose.py`; a scheduled run is held to exactly the same steps as a manual one.
-- **Do not skip the PDF gate because the renderer said "ok".** The gate checks the actual bytes; the renderer only reports what it meant to write.
-- **Do not withhold the PDF because it runs past two pages.** Two pages is a soft target; a busy day earns a longer brief.
+- **Do not send the email without `bodyType: "html"`.** The whole brief arrives as one wall of visible tags. A scheduled run is held to exactly the same steps as a manual one.
+- **Do not attach, upload or link any file.** The email is the brief.
 - **Do not email anyone but the user.** The brief holds private messages and tickets.
 - **Do not list an item as Open without checking the user's Sent mail.** It may already be done, and a false Open wastes the reader's morning.
 - **Do not write, update or delete a scheduled task, or invoke onboarding.** That raises the Update task approval card and stalls the unattended run.
 - **Do not ask the user a question in a scheduled run.** Nobody is there; state the assumption and continue.
+- **Do not judge an item from a search summary.** Email and chat searches return pointers with short summaries. A run that reported "no thread was read" shipped a brief from snippets; the read phase is mandatory.
+- **Do not search for `?`.** It matches nothing in Outlook, Gmail, Teams or Slack search. List the Inbox, sweep chat with a recency query, and find questions by reading.
+- **Do not put statements about the run itself into an item** (what was read, opened, matched or skipped). Say partial coverage once, in the *Worth double-checking* coverage line or the final reply.
 
 Before sending, tick `qa-checklist.md` in this folder.
-- **Do not judge an item from a search summary.** Email and chat searches return pointers with short summaries. A run that reported "no thread was read" shipped a brief from snippets; the read phase is mandatory.
-- **Do not search for `?`.** It matches nothing in Outlook, Gmail, Teams or Slack search, which is why the old question sweeps came back empty. List the Inbox, sweep chat with a recency query, and find questions by reading.
 
-## Page, size and content limits
-
-- **The PDF is at most 4 pages and 20 KB, every section present, with only meaningful content.** Before writing the payload run `python3 "${CLAUDE_PLUGIN_ROOT}/assets/brain.py" hints --kind daily_brief` and follow what it says about description length and list size; write each description in one or two plain sentences and list only items that need action. `deliver_prepare.py` enforces both limits itself (spacing, then wording, then list length) and always produces the PDF; do not shorten the design or drop a section by hand.
-- **Never put statements about the run itself into the PDF** (what was read, opened, matched, swept or skipped; "Read 3 of 25+ matched chat messages ..."). They are stripped before drawing. If coverage was partial, say it once in the final reply, not in the document.
-- **Do not mention trimming** in the PDF or the email; the manifest records it. The `self_check` field of the manifest must show `passed: true` before the upload.
-
-
-## Plain items
-
-Each item in the PDF is plain text: bold action, detail, then OWNER, DUE and SOURCE labels, a coloured status word on the right and one hairline underneath. **No background block, no accent bar, no filled pill.** Smaller files, more room for content.

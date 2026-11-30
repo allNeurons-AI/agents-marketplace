@@ -4,6 +4,10 @@
       "type": "http",
       "url": "https://mcp.slack.com/mcp"
     },
+    "atlassian": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp"
+    },
     "microsoft 365": {
       "type": "http",
       "url": ""

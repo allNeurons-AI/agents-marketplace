@@ -10,15 +10,15 @@ These are the defaults the skills and onboarding use. Each person's own values (
 | Follow-Ups time | 4:00 PM local, Mon–Fri | onboarding schedule |
 | Competitive Insights time | Monday 7:00 AM local (weekly) | onboarding schedule |
 | Competitive Insights profile | `Skills/Competitive Insights/profile.md` (stale after 90 days) | competitive-insights SKILL |
-| Attach the Competitive Insights PDF | Only when the connected mail tool exposes an attachment parameter; otherwise link only | competitive-insights SKILL |
+| Competitive Insights report | Saved to `Skills/Competitive Insights/` and linked from the email; nothing attached | competitive-insights SKILL |
 | Timezone | Resolved from the calendar, never asked | `TIMEZONE` in the task prompt |
 | Delivery address | The user's own work address | `DELIVERY_EMAIL` in the task prompt |
 | Microsoft concurrency cap | 3 Microsoft-backed calls per batch; Google-backed calls uncapped | run-policy §3 |
 | Retries | One retry per failing step, then report the exact error | run-policy §3 |
-| Daily Brief length | 2-page soft target, never withheld | render_brief.py |
+| Daily Brief length | A morning scan; every meeting and real conflict kept | daily-brief SKILL |
 | Call Prep block length | 10 minutes, timed, private, never all-day | call-prep SKILL |
 | Call Prep settings file | `Skills/Call Prep/call-prep-settings.txt` | call-prep SKILL |
-| Brief upload folder | `Skills/Daily Brief` | daily-brief SKILL |
+| Call Prep briefing folder | `Skills/Call Prep/<date>` | call-prep SKILL |
 | Follow-Ups coverage | Last 10 calendar days | follow-ups SKILL |
 
 ## Why a first run can take ~15-20 minutes — an intentional trade-off, not a bug

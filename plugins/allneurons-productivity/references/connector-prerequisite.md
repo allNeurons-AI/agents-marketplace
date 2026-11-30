@@ -47,7 +47,7 @@ checkRequiredConnectors()      <- nothing above this line reads any data
 
 **The gate's own calls sit OUTSIDE the run's call budget and OUTSIDE its clock** — the same treatment shared §10 gives the scheduling offer. Detection reads nothing, and the three probes are the cheapest call each provider offers; charging them to a gathering budget would make a skill cut real coverage to pay for a safety check.
 
-**Nothing expensive happens before the gate returns.** No calendar read, no mailbox search, no chat sweep, no CRM lookup, no web search, no PDF render, no draft, no email, no calendar write. The gate costs a few tool-name comparisons and one probe per mandatory role; the run it prevents costs sixty to seventy tool calls.
+**Nothing expensive happens before the gate returns.** No calendar read, no mailbox search, no chat sweep, no CRM lookup, no web search, no draft, no email, no calendar write. The gate costs a few tool-name comparisons and one probe per mandatory role; the run it prevents costs sixty to seventy tool calls.
 
 **The full opening sequence of every run:**
 
@@ -230,7 +230,6 @@ Then the card. Then nothing else.
 
 **A blocked run produces no partial output.** This is the rule most likely to be quietly broken, because partial output feels helpful.
 
-- **No PDF**, not even a thin one.
 - **No email**, including a "here is what I could get" one. The block is communicated by the card in the reply, not by something in the inbox.
 - **No drafts, no calendar blocks, no writes of any kind — including no scheduled task.** A schedule for a skill that cannot run is a task that fires every weekday and produces nothing (Part 2).
 - **No schedule card either.** The shared §10 offer belongs to a run that passed the gate.

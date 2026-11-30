@@ -22,4 +22,4 @@ Run before booking anything, and again after booking. Same content as SKILL.md "
 - [ ] A failure marker, if any, is a timed event in the first block's slot.
 - [ ] Failures carry the exact error, not a paraphrase.
 - [ ] The closing line reads `allNeurons Productivity v<installed version>`.
-- [ ] **Every prep block's notes carry `allNeurons Productivity v<installed version>`** (just above the `ref:` line); `call_prep_card.py audit --version` passed on the stored body, and any older block without the line was repaired in place.
+- [ ] **Every prep block's notes carry `allNeurons Productivity v<installed version>`** (just above the `ref:` line); the stored body was read back and shows it, and any older block without the line was repaired in place.

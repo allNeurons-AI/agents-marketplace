@@ -1,6 +1,6 @@
 # Provider map — one plugin, Microsoft 365 or Google Workspace (or both)
 
-**Every skill in this plugin is written in terms of *roles* and *operations*, not products.** "Search the inbox", "list the day's events", "upload the PDF to the drive" are operations. This file maps each operation to the tool a connected provider offers, and records the few places where the providers genuinely differ. Where a SKILL.md or `run-policy.md` names a specific tool (for example `outlook_email_search`), that is the Microsoft 365 spelling of an operation; **on Google Workspace use the row in this file for the same operation.** The behaviour the skill asks for is identical either way.
+**Every skill in this plugin is written in terms of *roles* and *operations*, not products.** "Search the inbox", "list the day's events", "save the document to the drive" are operations. This file maps each operation to the tool a connected provider offers, and records the few places where the providers genuinely differ. Where a SKILL.md or `run-policy.md` names a specific tool (for example `outlook_email_search`), that is the Microsoft 365 spelling of an operation; **on Google Workspace use the row in this file for the same operation.** The behaviour the skill asks for is identical either way.
 
 **Never ask the user which provider they use.** Detect it (Part 1), use it, and say nothing about the choice unless it explains a limit.
 
@@ -14,7 +14,7 @@ Roles are detected **independently**. A person can have Outlook mail and Google 
 |---|---|---|---|
 | **Mail** | `outlook_*`, `microsoft365_*` (mail tools) | `gmail_*`, `google_workspace_*` (mail tools) | — |
 | **Calendar** | `outlook_calendar_*`, `microsoft365_*` (calendar tools) | `gcal_*`, `google_calendar_*`, `google_workspace_*` (calendar tools) | — |
-| **Drive** (file storage the PDFs are saved to and linked from) | `sharepoint_*`, `onedrive_*`, `microsoft365_*` (file tools) | `drive_*`, `google_drive_*`, `google_workspace_*` (file tools) | Box, Dropbox only if the connector can create a file and return a shareable link |
+| **Drive** (file storage the briefings and reports are saved to and linked from) | `sharepoint_*`, `onedrive_*`, `microsoft365_*` (file tools) | `drive_*`, `google_drive_*`, `google_workspace_*` (file tools) | Box, Dropbox only if the connector can create a file and return a shareable link |
 | **Chat** *(optional)* | `teams_*`, `chat_message_search` | `googlechat_*`, `google_chat_*` | `slack_*` |
 | **Tracker** *(recommended)* | — | — | Jira / Atlassian, GitHub, Linear, Asana, ClickUp, Trello, Monday |
 | **CRM** *(recommended)* | — | — | Salesforce, HubSpot, Pipedrive, Attio, Close |
@@ -61,9 +61,9 @@ Search syntax differs. **Never send one provider's query syntax to the other.**
 |---|---|---|
 | Find a folder | `sharepoint_folder_search` (name, then `parentItemId`) | Drive search `mimeType = 'application/vnd.google-apps.folder' and title = 'X' and parentId = '…'` |
 | Create a folder (one level at a time) | `sharepoint_create_folder` (`driveId`, `name`, `parentItemId`) | Drive create-file with `mimeType: application/vnd.google-apps.folder`, `parentId` |
-| Upload a PDF | `sharepoint_upload_file` with `content` (ASCII) or `contentBase64`, `expectedBytes`, `conflictBehavior: "replace"` | Drive create-file with `base64Content`, `contentMimeType: "application/pdf"`, **`disableConversionToGoogleType: true`**, `parentId`, `title` ending `.pdf` |
+| Save a document | `sharepoint_upload_file` with `content` (text), a name ending `.md`, `conflictBehavior: "replace"` | Drive create-file with `textContent`, `contentMimeType: "text/html"` (Drive converts it to a Google Doc), `parentId`, `title` |
 | Replace an existing file of that name | `conflictBehavior: "replace"` | Search the folder for the title; if found, the Drive update-file tool with the new content; otherwise create. **Never leave two files of the same name** |
-| Verify the upload | Returned name ends `.pdf`, size equals `bytes`; `read_resource` on `resourceUri` returns the extracted text → `readback_check.py` | `get_file_metadata` → name ends `.pdf`, size equals `bytes`; `read_file_content` returns the extracted text → `readback_check.py` |
+| Verify the save | `read_resource` on the returned `resourceUri` returns the text; it holds the first heading and the last line | `read_file_content` on the returned file id returns the text; it holds the first heading and the last line |
 | The link | `webUrl` | `webViewLink` (from metadata) |
 | Size limit per call | 1,048,576 bytes | Practically larger, but the typed-paste ceiling below still applies |
 | Read a small text file (settings, profile) | `sharepoint_search` + `read_resource` | Drive search by title + `read_file_content` |
@@ -90,9 +90,9 @@ Search syntax differs. **Never send one provider's query syntax to the other.**
 1. **Concurrency.** Microsoft Graph throttles at roughly four concurrent requests per mailbox, so **Microsoft-backed calls run at most 3 in flight** (run-policy §3). Google Workspace, Slack, trackers, CRMs and web search are **not capped by this plugin** and ride along in the first group. A pure-Google run therefore issues each batch in one message.
 2. **Thread reads.** Gmail's thread read returns the whole conversation in one call; Outlook needs the latest message read (and, for history, further reads). Budgets written for Outlook are an upper bound on Gmail.
 3. **Query syntax.** KQL-style on Microsoft, Gmail operators on Google. Never search for a bare `?`.
-4. **Calendar bodies.** HTML on Microsoft; a small HTML subset on Google (Part 2). `call_prep_card.py compose` already emits only tags both accept; the audit still reads the stored event back.
+4. **Calendar bodies.** HTML on Microsoft; a small HTML subset on Google (Part 2). Write the card with only tags both accept (`<b> <i> <br> <a> <ul> <li>`), and read the stored event back.
 5. **Reminders.** Settable on Google; not on Microsoft.
-6. **Attachments.** Neither provider's connector is assumed to attach files. **A PDF is attached only when the connected mail tool exposes an attachment parameter this run; otherwise the email carries a verified link.** The link is always present either way.
+6. **Attachments.** Nothing is attached. Where a skill saves a document, the email carries a verified link.
 7. **File links.** `webUrl` (Microsoft) and `webViewLink` (Google) are the same thing to the rest of the plugin: *the verified link*. Documents the plugin saves are visible only to the signed-in user until they share them; say so once in the closing delivery line if the person asks.
 
 ---

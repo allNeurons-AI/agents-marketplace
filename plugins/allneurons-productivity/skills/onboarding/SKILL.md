@@ -5,7 +5,7 @@ description: "Schedules the weekday skills: Call Prep 4 AM, Daily Brief 6 AM, Fo
 
 # allNeurons Productivity Onboarding
 
-**Version:** 3.0.0. **Plugin:** allneurons-productivity.
+**Version:** 3.0.1. **Plugin:** allneurons-productivity.
 
 ## What this skill does
 

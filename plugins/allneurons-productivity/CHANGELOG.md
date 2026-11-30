@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1
+
+- Reworded the plugin description so it no longer names credentials; it now says the plugin needs nothing to configure.
+
 ## 3.0.0
 
 - **The plugin now contains no code.** Every script, test and the self-test were removed, so the directory's "files outside the allowed list" check has nothing to flag. The package holds Markdown, JSON, one icon, a license and a notice.

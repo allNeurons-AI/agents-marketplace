@@ -2,7 +2,7 @@
 
 **Best in Cowork. Start here: run setup** (`/allneurons-productivity:onboarding`, or say "onboard me").
 
-Four weekday assistants, plus setup helpers, for any company, on **Microsoft 365 or Google Workspace** (or a mix of both). No API keys, no tokens: everything runs through the connectors you have already authorised in Claude.
+Four weekday assistants, plus setup helpers, for any company, on **Microsoft 365 or Google Workspace** (or a mix of both). Nothing to configure or paste in: everything runs through the connectors you have already authorised in Claude.
 
 ## Documentation
 - [IT Admin User Guide](https://learn.allneurons.ai/allneurons-productivity-guide)
@@ -27,7 +27,7 @@ If one is off, the plugin tells you exactly what to ask your admin and falls bac
 | **Competitive Insights** | Weekly competitor report for your whole company group, with real source links | Monday 7:00 AM | A report saved to your Drive, plus one summary email that links it |
 | **Onboarding** | Schedules the four above in one pass | once | Scheduled tasks |
 
-Current version: 3.0.0
+Current version: 3.0.1
 
 ## Try it: example prompts
 

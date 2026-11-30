@@ -1,6 +1,6 @@
 # Plugin defaults — one place
 
-These are the defaults the skills and onboarding use. Each person's own values (timezone, delivery address) are resolved at onboarding and stored in the scheduled task. This plugin holds no secrets, API keys or tokens: all access goes through the connectors the user has authorised in Claude. Change a default here, bump the version, and add a CHANGELOG entry.
+These are the defaults the skills and onboarding use. Each person's own values (timezone, delivery address) are resolved at onboarding and stored in the scheduled task. This plugin holds nothing secret: all access goes through the connectors the user has authorised in Claude. Change a default here, bump the version, and add a CHANGELOG entry.
 
 | Setting | Default | Where it applies |
 |---|---|---|

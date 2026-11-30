@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.7
+
+- Replaced the plugin icon with the official allNeurons logo.
+
 ## 3.0.6
 
 - Set the privacy policy, terms of service, documentation and support links explicitly in the manifest, as the directory listing asks.

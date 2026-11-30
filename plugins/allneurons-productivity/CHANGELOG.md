@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.5
+
+- Microsoft 365 connector address left empty (the directory only accepts public, non-Anthropic addresses).
+- Listing fields (icon, privacy, support, documentation) are entered in the directory form, not the manifest.
+
 ## 3.0.4
 
 - Filled in the official connector addresses for Microsoft 365, Gmail and Google Calendar.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.2
+
+- Replaced two outlines in the connector reference with plain sentences.
+- Added a privacy policy link to the plugin manifest.
+
 ## 3.0.1
 
 - Reworded the plugin description so it no longer names credentials; it now says the plugin needs nothing to configure.

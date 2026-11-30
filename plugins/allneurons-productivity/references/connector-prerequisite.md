@@ -34,16 +34,7 @@
 
 ## Part 2 — Where it sits in the run order
 
-```
-skill triggered
-      |
-      v
-checkRequiredConnectors()      <- nothing above this line reads any data
-      |
-      |-- all three mandatory present and usable --> run the skill
-      |
-      `-- any one missing or unusable --> show the connection card, stop
-```
+The order is: the skill is triggered, then the connector gate runs, and nothing above the gate reads any data. If all three mandatory roles are present and usable, the run goes ahead. If any one is missing or unusable, the run shows the connection card and stops.
 
 **The gate's own calls sit OUTSIDE the run's call budget and OUTSIDE its clock** — the same treatment shared §10 gives the scheduling offer. Detection reads nothing, and the three probes are the cheapest call each provider offers; charging them to a gathering budget would make a skill cut real coverage to pay for a safety check.
 
@@ -267,24 +258,11 @@ Then the card. Then nothing else.
 
 **Every skill invokes the same procedure. No skill carries its own copy of the logic.**
 
-```
-runSkill()
-    |
-    v
-checkRequiredConnectors()
-    |
-    |- roles  = detect_by_prefix()                 Part 3
-    |- states = probe(calendar, mail, drive)       Part 4
-    |
-    |- all three usable?
-    |     yes -> return PASS (plus chat present/absent, for Part 7)
-    |     no  -> render_connector_card(missing)    Part 5
-    |            render_status_table()             Part 5
-    |            return BLOCK                      Part 6
-    v
-PASS -> continue the run
-BLOCK -> stop, no output
-```
+The procedure has three steps:
+
+1. **Detect** the roles by tool-name prefix (Part 3).
+2. **Probe** calendar, mail and drive with the cheapest read each (Part 4).
+3. **Decide.** If all three are usable, the run passes, noting whether chat is present for Part 7, and continues. If not, it shows the connector card and the status table (Part 5), then stops with no output (Part 6).
 
 A skill's own SKILL.md states **one line**: that it runs this gate first and stops on a block. It does not restate the roles, the probes, the states, the table or the card. That duplication is what this file exists to prevent, and a second copy is a copy that goes stale.
 

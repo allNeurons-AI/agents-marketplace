@@ -5,7 +5,7 @@ description: "Weekly competitive intelligence for your whole company group: find
 
 # allNeurons Productivity Competitive Insights
 
-**Version:** 3.0.1. **Plugin:** allneurons-productivity.
+**Version:** 3.0.2. **Plugin:** allneurons-productivity.
 
 ## What this skill does
 

@@ -1,15 +1,15 @@
 ---
 name: daily-brief
-description: "Weekday morning briefing: today's calendar, email, chat and open tickets as one visual page linked from one email, with real scheduling conflicts, everything due or overdue, and a named owner and date on each item. Works with Microsoft 365 or Google Workspace, plus Slack and Jira. Use for a daily brief or day plan."
+description: "Weekday morning briefing: today's calendar, email, chat and open tickets as one email plus a visual page linked from it, with real scheduling conflicts, everything due or overdue, and a named owner and date on each item. Works with Microsoft 365 or Google Workspace, plus Slack and Jira. Use for a daily brief or day plan."
 ---
 
 # allNeurons Productivity Daily Brief
 
-**Version:** 3.1.0. **Plugin:** allneurons-productivity.
+**Version:** 3.2.0. **Plugin:** allneurons-productivity.
 
 ## What this skill does
 
-Builds one weekday morning brief as a visual page (count tiles, a day timeline, item cards) published with the Artifact tool, and sends the user one short email that links it: today's meetings, real scheduling conflicts with a suggested fix, and everything due or overdue, each item with a named owner, a date and a verified status.
+Builds one weekday morning brief: the full email, plus a visual page (count cards, a day timeline, item cards) published with the Artifact tool and linked from the email: today's meetings, real scheduling conflicts with a suggested fix, and everything due or overdue, each item with a named owner, a date and a verified status.
 
 ## Jobs to be done
 
@@ -22,7 +22,7 @@ Triggers: "daily brief", "what's on my day", "what's due today", "conflict check
 
 ## Orchestration
 
-Connector gate, weekday guard (scheduled runs only), gather calendar, mail, chat and tickets in batches, verify each item across channels, write the brief as one visual page, publish it, and send one short email that links it, then the one-time schedule offer on a manual run.
+Connector gate, weekday guard (scheduled runs only), gather calendar, mail, chat and tickets in batches, verify each item across channels, write the brief, publish the visual page, and send the full email with a link to it, then the one-time schedule offer on a manual run.
 
 ## Guardrails
 
@@ -194,9 +194,9 @@ Build a de-duplicated `sources` list as you go: **one entry per distinct thread,
 
 This is the traceability half of the pending-item gate above: if an item is in the brief, its source is in this list.
 
-## Build — write the visual page
+## Build — write the page and the email
 
-Nothing runs code. The brief is a self-contained web page, drawn as described in `daily-brief-visual-format.md` (this folder): header band, count tiles, a day timeline, one card per item, sources at the bottom. Sections stay in the fixed order above, every actionable item is a card with a bold action, a detail line and Owner, By when and Source fields, and a closing **Sources** list. `headline` and the stat line must carry content. Every section is present, with a one-line empty state when it has nothing.
+Nothing runs code. The brief exists twice with the same content: a self-contained web page, drawn as described in `daily-brief-visual-format.md` (this folder; the look of the former PDF: masthead, count cards, a day timeline, one card per item, sources at the bottom), and the full email, written as in `daily-brief-email-format.md`. Sections stay in the fixed order above, every actionable item is a card with a bold action, a detail line and Owner, By when and Source fields, and a closing **Sources** list. `headline` and the stat line must carry content. Every section is present, with a one-line empty state when it has nothing.
 
 Each item carries these fields, written into its lines:
 
@@ -215,9 +215,9 @@ Then run the checks in shared §8 on the finished page: sections in order, count
 Per shared §5, plus:
 
 1. **Publish the page first**, as `daily-brief-visual-format.md` §1 says, and keep the link the publish call returns. The page is private to the user; never share it with anyone.
-2. **Then send one email, to the user's work mailbox only**, subject `Daily Brief — <Weekday>, <Month D>`, with **`bodyType: "html"`**. The body is short: the headline, the stat line, one line `Open the full brief` linked to the page, and the version footer. It never repeats the cards. The send tool treats the body as plain text unless `bodyType` is set, so set it on every send, scheduled or manual.
+2. **Then send one email, to the user's work mailbox only**, subject `Daily Brief — <Weekday>, <Month D>`, with **`bodyType: "html"`**. The body is the full brief as `daily-brief-email-format.md` lays it out (every section, item and source), with one extra line right after the stat line: `Open the full brief with the day timeline`, linked to the page. The send tool treats the body as plain text unless `bodyType` is set, so set it on every send, scheduled or manual.
 3. **Read the sent message back.** If it shows visible tags, send one corrected copy with `bodyType: "html"` and say so in the final reply. Never claim delivery before the send call returned success (shared §5).
-4. **If the Artifact tool is missing, or the publish fails twice**, send the full brief as the HTML email in `daily-brief-email-format.md` instead, with no link, and say in the final reply that the visual page could not be published and why.
+4. **If the Artifact tool is missing, or the publish fails twice**, send the same full email without the link line, and say in the final reply that the visual page could not be published and why.
 5. **Today's meetings is always present and always first** after the stat line, on the page and in the fallback email: one row per meeting (upcoming, then passed, then canceled).
 6. **Clear day** → no page: one short email saying so, still `bodyType: "html"`.
 7. **A required connector failing mid-run** → log it and write the brief from what came back. **Any mandatory role failing stops the run** (the connector gate); among the optional roles, none does.
@@ -242,7 +242,7 @@ Per shared §5, plus:
 Each rule exists because of something that happened or would cost the user.
 
 - **Do not send the email without `bodyType: "html"`.** The email arrives as one wall of visible tags. A scheduled run is held to exactly the same steps as a manual one.
-- **Do not attach, upload or save a file.** The brief is the private page, and the email only links it. Never invent a link.
+- **Do not attach, upload or save a file.** The brief is the full email plus one private page the email links. Never invent a link.
 - **Do not email anyone but the user.** The brief holds private messages and tickets.
 - **Do not list an item as Open without checking the user's Sent mail.** It may already be done, and a false Open wastes the reader's morning.
 - **Do not write, update or delete a scheduled task, or invoke onboarding.** That raises the Update task approval card and stalls the unattended run.

@@ -44,7 +44,7 @@ The Outlook send tool treats the body as **plain text unless `bodyType` is `"htm
 6. **Empty sections fold** into one plain line (Conflicts, Due). Other empty sections are left out.
 7. **No attributes** except `href`. No `style`, no `class`, no `bgcolor`.
 8. **No raw URLs.** The link text is the filename.
-9. **The email is the whole brief.** Nothing is attached and nothing is linked for it: every section, every item and every source is in the body.
+9. **The email is the whole brief.** Nothing is attached: every section, every item and every source is in the body. The one extra line allowed is `Open the full brief with the day timeline`, linked to the published page, placed right after the stat line, only when the page was published (`daily-brief-visual-format.md`).
 
 ## 2. Structure — exact order
 

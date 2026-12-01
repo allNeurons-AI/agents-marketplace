@@ -5,7 +5,7 @@ description: "Prep for a call, brief me on an account, who am I talking to, prep
 
 # allNeurons Productivity Call Prep
 
-**Version:** 3.1.0. **Plugin:** allneurons-productivity.
+**Version:** 3.2.0. **Plugin:** allneurons-productivity.
 
 ## What this skill does
 
@@ -22,7 +22,7 @@ Triggers: "prep for my call", "brief me on an account", "who am I talking to", o
 
 ## Orchestration
 
-Connector gate, then the weekday guard (scheduled runs only), then read settings and the day's events, classify each meeting by attendee domain, research in batches (Microsoft calls capped at 3 in flight), write the briefing and save it to the Drive with a read-back, book the blocks with the card and the link, write settings. A manual run then makes the one-time schedule offer.
+Connector gate, then the weekday guard (scheduled runs only), then read settings and the day's events, classify each meeting by attendee domain, research in batches (Microsoft calls capped at 3 in flight), write the briefing and publish it as a private visual page (the Drive copy is the fallback), book the blocks with the card and the link, write settings. A manual run then makes the one-time schedule offer.
 
 ## Guardrails
 
@@ -330,7 +330,7 @@ Resolve every external attendee's title and role from the richest source availab
 **Build the prep block body exactly as in `call-prep-card-format.md` (this folder).** The briefing link is part of the body, and the stored notes are checked after every write:
 
 1. Save the briefing and obtain the **verified link** (`webUrl` on Microsoft, `webViewLink` on Google; Part 5: save, then the read-back). **No verified URL → no link is written, and the card says so plainly** ("could not be linked this run"). A local or sandbox path is never a link.
-2. Write the card HTML from the card fields, the verified link, the document name, the call key and the **installed plugin version** (confirmed in shared §1 step 2a, for example `3.1.0`; `(unknown)` if `plugin.json` was unreadable). Create or update the event with exactly that body.
+2. Write the card HTML from the card fields, the verified link, the document name, the call key and the **installed plugin version** (confirmed in shared §1 step 2a, for example `3.2.0`; `(unknown)` if `plugin.json` was unreadable). Create or update the event with exactly that body.
 3. **Read the event back and check what the calendar actually stored.** The stored notes must hold a clickable link to exactly the verified URL with the document name as its text, the `allNeurons Productivity v<version>` line, the `ref:` line last, no visible markup and no local path. **Anything missing → update the same event once** (same call key, never a second block) and check again. Still failing → the block is reported `[Failed]` in the run's failure email with what was wrong; a block whose notes lack the link is **never** counted as booked.
 
 **Labels sit on their own line, in sentence case.** Not ALL CAPS — a card in shouting capitals reads like machine output, and this one is read five minutes before a call by a person on a phone.
@@ -524,9 +524,9 @@ These rules are ordered. **Apply the first one that matches and stop** — the e
 
 # PART 5 — THE BRIEFING DOCUMENT
 
-**One briefing document per call**, written from the research, **saved to the connected drive and linked from the prep block.** No script builds it: write it as text, in the sections below, and upload it through the connector (shared §5, *Saved documents*).
+**One briefing per call**, written from the research, **published as a private visual page and linked from the prep block.** No script builds it: write it as the sections below, drawn as `call-prep-visual-format.md` (this folder) says, and publish it with the Artifact tool, following `${CLAUDE_PLUGIN_ROOT}/references/visual-page-style.md`. The page title is `Call Prep <Account>`; the link the publish call returns goes into the block. If the Artifact tool is missing or the publish fails twice, use the Drive copy below instead.
 
-Name it `<HHMM>-<account>.md` (Microsoft) or `<HHMM>-<account>` as a Google Doc (Google), and save it to `Skills/Call Prep/<day YYYY-MM-DD>/`. Upload, read it back and take the link from the returned item (shared §5). **The upload is mandatory for every briefing.** A tool-argument error is a mistake in the call: fix it and call again. Only after the upload itself returned a real error twice is the briefing reported as "could not be linked" (shared §5, step 5).
+**The Drive copy (fallback only).** Name it `<HHMM>-<account>.md` (Microsoft) or `<HHMM>-<account>` as a Google Doc (Google), and save it to `Skills/Call Prep/<day YYYY-MM-DD>/`. Upload, read it back and take the link from the returned item (shared §5). **A briefing is always linked, by the page or, failing that, by this upload.** A tool-argument error is a mistake in the call: fix it and call again. Only after the upload itself returned a real error twice is the briefing reported as "could not be linked" (shared §5, step 5).
 
 
 ## It is a 1–2 page executive briefing, not a dossier
@@ -627,7 +627,7 @@ Then the closing line, `allNeurons Productivity v<installed version> · Sent to 
 
 **Cards** — under 200 words · the five blocks in order, labels in sentence case · **no announced gaps** (`title not established`, `goal: none stated` and the like are omitted, not printed) · **no raw system values** (`needsAction`, enums, IDs) · context and the reader's own obligations in **separate** blocks · every factual line tagged · exact dates with the plain-English gap · second person · the customer's own domain terms kept · briefing linked · the `ref:` line last and on one line. Nothing invented. Anything over 90 days flagged. Any source conflict shown rather than resolved.
 
-**Blocks** — **never an all-day event: start and end each carry a real time-of-day and timezone on the call's date, and any all-day flag is false or absent** · private, no attendees, correct reminder, **marker line present and carrying the event ID**, no duplicate for a call whose key already appears on the day, no block overlapping the call it precedes, nothing modified that does not carry this skill's marker line, **the briefing link in the body is the real Drive URL the upload returned, not a local file path** (Part 5).
+**Blocks** — **never an all-day event: start and end each carry a real time-of-day and timezone on the call's date, and any all-day flag is false or absent** · private, no attendees, correct reminder, **marker line present and carrying the event ID**, no duplicate for a call whose key already appears on the day, no block overlapping the call it precedes, nothing modified that does not carry this skill's marker line, **the briefing link in the body is the real URL the publish call (or, as the fallback, the Drive upload) returned, not a local file path** (Part 5).
 
 **Zero all-day events** — after booking, re-read the day's events and check **every** event this run created or updated (prep blocks and any failure marker): each has a clock-time start and end and is not flagged all-day. Any that is → delete it and rebook it timed, once; still wrong → delete it and report the failure. **This run created nothing on the calendar except timed prep blocks** (and at most one timed failure marker). **No settings event exists on the calendar.**
 

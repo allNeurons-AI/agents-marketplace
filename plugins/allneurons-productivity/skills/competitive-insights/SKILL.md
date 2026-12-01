@@ -1,15 +1,15 @@
 ---
 name: competitive-insights
-description: "Weekly competitive intelligence for your whole company group: finds your company and its associated companies, researches each one's competitors, flags threats and opportunities, saves the full report to your Drive and emails a summary with clickable sources. Monday 7 AM or on demand. Microsoft 365 or Google Workspace."
+description: "Weekly competitive intelligence for your whole company group: finds your company and its associated companies, researches each one's competitors, flags threats and opportunities, publishes the full report as a visual page and emails a summary with clickable sources. Monday 7 AM or on demand. Microsoft 365 or Google Workspace."
 ---
 
 # allNeurons Productivity Competitive Insights
 
-**Version:** 3.1.0. **Plugin:** allneurons-productivity.
+**Version:** 3.2.0. **Plugin:** allneurons-productivity.
 
 ## What this skill does
 
-Researches the competitors of the user's whole company group each week, saves a full report (analysis, threats, opportunities, real clickable source links) to the Drive and emails a summary that links it.
+Researches the competitors of the user's whole company group each week, publishes a full report (analysis, threats, opportunities, real clickable source links) as a private visual page and emails a summary that links it; the Drive copy is the fallback.
 
 ## Jobs to be done
 
@@ -22,7 +22,7 @@ Triggers: "competitive analysis", "what are our competitors doing", "competitor 
 
 ## Orchestration
 
-Connector gate, weekday guard (scheduled runs only), find the company group and verify each company on the open web, derive competitor sets, one batched research pass, analyse, write the report and save it with a read-back, send one email, then the one-time schedule offer on a manual run.
+Connector gate, weekday guard (scheduled runs only), find the company group and verify each company on the open web, derive competitor sets, one batched research pass, analyse, write the report, publish it as a visual page, send one email, then the one-time schedule offer on a manual run.
 
 ## Guardrails
 
@@ -44,7 +44,7 @@ Tick `qa-checklist.md`. Every group company and competitor is covered, dates ins
 
 ## What it delivers
 
-**One saved report and one email.** The report is the main deliverable, so it carries everything, in this fixed order (`competitive-insights-report-format.md` in this folder gives the detail):
+**One published report page and one email.** The report is the main deliverable, drawn as `competitive-insights-visual-format.md` (this folder) says, so it carries everything, in this fixed order (`competitive-insights-report-format.md` in this folder gives the detail):
 
 1. **Header and a stat line** (companies, competitors, competitor updates, high threats, opportunities).
 2. **Executive summary**: the **bottom line**, then **key takeaways**, each tagged with the company it is about (one or more per company, each with a short headline).
@@ -54,7 +54,7 @@ Tick `qa-checklist.md`. Every group company and competitor is covered, dates ins
 6. **II. Competitive threats** (High, Medium, Low) · **III. Opportunities for us** · **IV. Recommended actions** (by company, with a priority, an owner and a date).
 7. **Sources**, last, numbered, every one a real clickable link.
 
-**The email is the short version.** It opens with **where the report is** (the link and the folder it is saved in), then holds exactly two sections: **Executive summary** (a one-sentence bottom line, then *what matters this week and why* for **every company in the group**, each named with the competitors looked at for it) and **Competitive threats** (succinct: one line each, High first; the longer content lives only in the report), then the link again. It goes to the signed-in user only (§5). Nothing is attached.
+**The email is the short version.** It opens with **where the report is** (the link to the page), then holds exactly two sections: **Executive summary** (a one-sentence bottom line, then *what matters this week and why* for **every company in the group**, each named with the competitors looked at for it) and **Competitive threats** (succinct: one line each, High first; the longer content lives only in the report), then the link again. It goes to the signed-in user only (§5). Nothing is attached.
 
 It does not run a research round it does not need: **a quiet week for a competitor is reported as quiet**, never padded.
 
@@ -126,9 +126,9 @@ Write the report as text, section by section in the fixed order, following `comp
 
 ## Step 5: save and send (shared §5)
 
-1. **Save the report** to `Skills/Competitive Insights/Competitive_Intelligence_Report_<YYYY-MM-DD>` on the Drive: Markdown (`.md`) on Microsoft; HTML converted to a Google Doc on Google (shared §5, *Saved documents*). **Read it back** and take the verified link (`webUrl` / `webViewLink`).
+1. **Publish the report** as a private page titled `Competitive Insights <Mon D>`, following `${CLAUDE_PLUGIN_ROOT}/references/visual-page-style.md`, and keep the link the publish call returns. **Fallback only**, when the Artifact tool is missing or the publish fails twice: save it to `Skills/Competitive Insights/Competitive_Intelligence_Report_<YYYY-MM-DD>` on the Drive (Markdown on Microsoft; HTML converted to a Google Doc on Google, shared §5, *Saved documents*), **read it back** and take the verified link (`webUrl` / `webViewLink`).
 2. **Write the email** as HTML following the shape above: it opens with the report link, then Executive summary (the bottom line, then one entry per company in the group, each with *what matters* and *why*), then Competitive threats (one succinct line each, High first, 28 words at most), then the link again, then the closing line `allNeurons Productivity v<installed version> · Sent to <address>`. A company without *what matters* and *why* is a defect.
-3. **Send once**, with **`bodyType: "html"`** (Outlook defaults to plain text and would show raw tags). Nothing is attached. If the save failed twice with a real error, the email carries the whole report inline instead of a link, plus one line quoting the error (shared §5, step 5).
+3. **Send once**, with **`bodyType: "html"`** (Outlook defaults to plain text and would show raw tags). Nothing is attached. If both the publish and the Drive save failed with a real error, the email carries the whole report inline instead of a link, plus one line quoting the error (shared §5, step 5).
 4. **Read the sent message back.** Visible tags mean it went as text: send one corrected copy and say so in the final reply.
 
 Subject: `Competitive Intelligence Report — Week of <date range>`. One email, no confirmation gate, manual or scheduled alike.
@@ -141,12 +141,12 @@ Subject: `Competitive Intelligence Report — Week of <date range>`. One email, 
 - Every claim traces to a source from this run, and every source is a working link.
 - Dates verified; nothing older than the window is called this week's news.
 - Recommendations name an action, a reason and a priority; none says "monitor the situation".
-- The email's link is the read-back `webUrl` / `webViewLink`, and the closing line names the version and address.
+- The email's link is the one the publish call returned (or, as the fallback, the read-back `webUrl` / `webViewLink`), and the closing line names the version and address.
 
 
 ## Anti-patterns (do not)
 
-- **Do not email anyone but the signed-in user.** Send one email, never two, and attach nothing.
+- **Do not email anyone but the signed-in user.** Send one email, never two, attach nothing, and share the page with no one.
 - **Do not hard-code a company or competitor list in this skill or in a scheduled prompt.** They live in the profile, and the group is re-discovered every run.
 - **Do not analyse only the company whose domain the user's mailbox is on.** Siblings, subsidiaries and the parent are in scope by default.
 - **Do not write, update or delete a scheduled task, or invoke onboarding** from a scheduled run.

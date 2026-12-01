@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.2.0
+
+- Call Prep, Competitive Insights and Follow-Ups now publish a private visual page in the same PDF-style design as the Daily Brief and link it (prep block, summary email). The Drive copy stays as the fallback for the first two; Follow-Ups simply omits the link.
+- Shared page look and publishing steps moved to one reference file.
+
+## 3.1.1
+
+- The Daily Brief page now uses the same colours and layout as the former PDF (white page, one colour per status, count cards, calendar line, numbered action cards).
+- The email is the full brief again, with one added link to the page.
+
 ## 3.1.0
 
 - Daily Brief is now a visual page (header band, count tiles, day timeline, item cards, sources) published with the Artifact tool and linked from one short email. The full HTML email is the fallback when the tool is missing.

@@ -1,6 +1,6 @@
 # Competitive Insights: report format
 
-The report is written as text and saved to the Drive (shared §5, *Saved documents*). Markdown on Microsoft; HTML on Google, which Drive converts to a Google Doc. Use only headings, paragraphs, bullet lists, simple tables and links. The email is a short version of it (SKILL.md, *What it delivers*).
+The report is published as a private visual page (`competitive-insights-visual-format.md`). Only if that cannot be published is it saved to the Drive (shared §5, *Saved documents*): Markdown on Microsoft; HTML on Google, which Drive converts to a Google Doc. Use only headings, paragraphs, bullet lists, simple tables and links. The email is a short version of it (SKILL.md, *What it delivers*).
 
 ## Section order (fixed, every week)
 

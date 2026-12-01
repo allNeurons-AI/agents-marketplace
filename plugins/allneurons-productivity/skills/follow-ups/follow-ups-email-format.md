@@ -2,7 +2,7 @@
 
 The reader opens this to see what is ready to send. The **subject line** already carries the counts (`{N} new, {M} awaiting send, {P} flagged`) and the date, so the body does not repeat them: it opens straight on the follow-up content.
 
-**No PDF, no attachment, no file of any kind.** The original skill forbids it: the email body plus the drafts in the Drafts folder are the whole deliverable. This file styles the body only. It does not touch the drafts, which are written in the user's own voice.
+**No PDF, no attachment, no file of any kind.** The only addition allowed is one line, `Open the follow-ups page`, linked to the published page (`follow-ups-visual-format.md`), placed right after the coverage line. The original skill forbids attachments: the email body plus the drafts in the Drafts folder are the whole deliverable. This file styles the body only. It does not touch the drafts, which are written in the user's own voice.
 
 ## Why only plain tags
 

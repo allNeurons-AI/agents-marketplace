@@ -1,11 +1,11 @@
 ---
 name: follow-ups
-description: "Find who I need to follow up with, who has gone silent, and what I promised and never sent. Scans sent mail, inbox, chat, calendar and CRM, then creates reply drafts in my voice (never sends) and emails one plain-text summary. Microsoft 365 or Google Workspace."
+description: "Find who I need to follow up with, who has gone silent, and what I promised and never sent. Scans sent mail, inbox, chat, calendar and CRM, then creates reply drafts in my voice (never sends) and emails one summary, with a visual page linked from it. Microsoft 365 or Google Workspace."
 ---
 
 # allNeurons Productivity Follow-Ups
 
-**Version:** 3.1.0. **Plugin:** allneurons-productivity.
+**Version:** 3.2.0. **Plugin:** allneurons-productivity.
 
 ## What this skill does
 
@@ -44,7 +44,7 @@ Tick `qa-checklist.md`. Every draft is cleaned and read back, sits in its origin
 
 **A missing or unreachable connector is answered with a Connect / Enable / Reconnect button, never a question.** Never raise an `AskUserQuestion` about a connector gap — the connector prerequisite's ladder runs until a card is on screen, and it overrides anything in this file.
 
-**This skill's one documented divergence from shared policy: it attaches nothing, ever.** No file, no upload-and-link fallback. The plain-text email body plus the drafts sitting in the Drafts folder are the entire deliverable — which is also why this skill cannot be taken down by a file-creation or sandbox outage, the exact thing that compounded a real incident.
+**This skill's one documented divergence from shared policy: it attaches nothing, ever.** No file, no upload-and-link fallback. The email body plus the drafts sitting in the Drafts folder are the entire deliverable, and the one private visual page the email links is an optional extra (`follow-ups-visual-format.md`): if the Artifact tool is missing or the publish fails, the email goes without the link and nothing else changes. That keeps this skill from being taken down by a file-creation or sandbox outage, the exact thing that compounded a real incident.
 
 ## Run contract
 
@@ -328,7 +328,7 @@ A real run reported "couldn't create a threaded reply draft… the connector nee
 
 **Write the body exactly as in `follow-ups-email-format.md` (this folder).**
 
-**No PDF, no file, no attachment of any kind.** Write the body as HTML straight into the send call, exactly as `follow-ups-email-format.md` gives it, with **`bodyType: "html"`** — the send tool defaults to plain text and would show every tag as text. Group items High → Medium → Low within *new today*, *still open* and *needs your input*, check that the counts in the subject match the items listed, send, then read the sent message back: visible tags mean it was stored as text, so send one corrected copy and say so.
+**Publish the visual page first** (`follow-ups-visual-format.md`, following `${CLAUDE_PLUGIN_ROOT}/references/visual-page-style.md`) and add one line right after the coverage line, `Open the follow-ups page`, linked to it; with no page, leave the line out. **No PDF, no file, no attachment of any kind.** Write the body as HTML straight into the send call, exactly as `follow-ups-email-format.md` gives it, with **`bodyType: "html"`** — the send tool defaults to plain text and would show every tag as text. Group items High → Medium → Low within *new today*, *still open* and *needs your input*, check that the counts in the subject match the items listed, send, then read the sent message back: visible tags mean it was stored as text, so send one corrected copy and say so.
 
 **Subject:** `Follow-ups ready for review — N new, M awaiting send, P flagged · <date>`
 

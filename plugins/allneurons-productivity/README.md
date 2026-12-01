@@ -27,7 +27,7 @@ If one is off, the plugin tells you exactly what to ask your admin and falls bac
 | **Competitive Insights** | Weekly competitor report for your whole company group, with real source links | Monday 7:00 AM | A report saved to your Drive, plus one summary email that links it |
 | **Onboarding** | Schedules the four above in one pass | once | Scheduled tasks |
 
-Current version: 3.1.0
+Current version: 3.2.0
 
 ## Try it: example prompts
 

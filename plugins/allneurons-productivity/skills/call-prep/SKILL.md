@@ -5,7 +5,7 @@ description: "Prep for a call, brief me on an account, who am I talking to, prep
 
 # allNeurons Productivity Call Prep
 
-**Version:** 3.2.0. **Plugin:** allneurons-productivity.
+**Version:** 3.2.1. **Plugin:** allneurons-productivity.
 
 ## What this skill does
 
@@ -330,7 +330,7 @@ Resolve every external attendee's title and role from the richest source availab
 **Build the prep block body exactly as in `call-prep-card-format.md` (this folder).** The briefing link is part of the body, and the stored notes are checked after every write:
 
 1. Save the briefing and obtain the **verified link** (`webUrl` on Microsoft, `webViewLink` on Google; Part 5: save, then the read-back). **No verified URL → no link is written, and the card says so plainly** ("could not be linked this run"). A local or sandbox path is never a link.
-2. Write the card HTML from the card fields, the verified link, the document name, the call key and the **installed plugin version** (confirmed in shared §1 step 2a, for example `3.2.0`; `(unknown)` if `plugin.json` was unreadable). Create or update the event with exactly that body.
+2. Write the card HTML from the card fields, the verified link, the document name, the call key and the **installed plugin version** (confirmed in shared §1 step 2a, for example `3.2.1`; `(unknown)` if `plugin.json` was unreadable). Create or update the event with exactly that body.
 3. **Read the event back and check what the calendar actually stored.** The stored notes must hold a clickable link to exactly the verified URL with the document name as its text, the `allNeurons Productivity v<version>` line, the `ref:` line last, no visible markup and no local path. **Anything missing → update the same event once** (same call key, never a second block) and check again. Still failing → the block is reported `[Failed]` in the run's failure email with what was wrong; a block whose notes lack the link is **never** counted as booked.
 
 **Labels sit on their own line, in sentence case.** Not ALL CAPS — a card in shouting capitals reads like machine output, and this one is read five minutes before a call by a person on a phone.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1
+
+- Visual pages are always light: no dark theme variant, light colour scheme declared, explicit light backgrounds.
+
 ## 3.2.0
 
 - Call Prep, Competitive Insights and Follow-Ups now publish a private visual page in the same PDF-style design as the Daily Brief and link it (prep block, summary email). The Drive copy stays as the fallback for the first two; Follow-Ups simply omits the link.

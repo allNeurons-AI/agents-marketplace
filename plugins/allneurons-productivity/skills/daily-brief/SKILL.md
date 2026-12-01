@@ -5,7 +5,7 @@ description: "Weekday morning briefing: today's calendar, email, chat and open t
 
 # allNeurons Productivity Daily Brief
 
-**Version:** 3.2.0. **Plugin:** allneurons-productivity.
+**Version:** 3.2.1. **Plugin:** allneurons-productivity.
 
 ## What this skill does
 

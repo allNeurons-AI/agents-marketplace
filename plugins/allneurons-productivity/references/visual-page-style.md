@@ -20,5 +20,5 @@ Clean, black on white, big clear type, generous spacing, colour only where it me
 - **Spacing**: use only 4, 8, 12, 16, 24, 32 and 48 units. Eyebrow to date 6, date to headline 8, headline to counts 16, before a section 28, label to first card 12, between cards 8, inside a card 14.
 - **Width**: one column, centred, no wider than 720px with 16px side gutters, so it reads on a phone. The four count cards wrap to two by two on a narrow screen.
 - **Colour is never the only signal**: every pill carries its word (Open, Needs confirmation, Waiting on, Completed).
-- **Dark colour preference**: define each colour once as a named value, give the page and card backgrounds dark equivalents, and keep every status hue recognisable. The default is the white page above.
+- **Light only, always**: the page never switches to a dark theme, whatever the reader's device or viewer is set to. Declare the light colour scheme on the page, give the page, its body and every card explicit light backgrounds and dark text, and write no dark colour variant at all. The white page above is the only look.
 

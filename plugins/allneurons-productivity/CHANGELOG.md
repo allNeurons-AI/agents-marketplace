@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0
+
+- Daily Brief is now a visual page (header band, count tiles, day timeline, item cards, sources) published with the Artifact tool and linked from one short email. The full HTML email is the fallback when the tool is missing.
+
 ## 3.0.7
 
 - Replaced the plugin icon with the official allNeurons logo.

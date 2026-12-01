@@ -5,7 +5,7 @@ description: "Find who I need to follow up with, who has gone silent, and what I
 
 # allNeurons Productivity Follow-Ups
 
-**Version:** 3.0.7. **Plugin:** allneurons-productivity.
+**Version:** 3.1.0. **Plugin:** allneurons-productivity.
 
 ## What this skill does
 

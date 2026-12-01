@@ -21,18 +21,18 @@ If one is off, the plugin tells you exactly what to ask your admin and falls bac
 
 | Skill | What it does | Default schedule (your local time) | Delivered as |
 |---|---|---|---|
-| **Daily Brief** | Today's meetings, real scheduling conflicts with a suggested fix, everything due or overdue, each item with a named owner, a by-when date and a verified status | Mon–Fri 6:00 AM | One email with the whole brief |
+| **Daily Brief** | Today's meetings, real scheduling conflicts with a suggested fix, everything due or overdue, each item with a named owner, a by-when date and a verified status | Mon–Fri 6:00 AM | A visual page (tiles, day timeline, item cards) linked from one short email |
 | **Call Prep** | A private 10-minute prep block before each external call, with a fact card under 200 words and a 1–2 page briefing saved to your Drive and linked | Mon–Fri 4:00 AM | Calendar blocks (silent in your inbox unless a run fails) |
 | **Follow-Ups** | Finds who you owe a reply, who has gone silent, what you promised and never sent; writes thread-preserving drafts in your own voice and **never sends** | Mon–Fri 4:00 PM | Drafts in your Drafts folder plus one plain-text summary email |
 | **Competitive Insights** | Weekly competitor report for your whole company group, with real source links | Monday 7:00 AM | A report saved to your Drive, plus one summary email that links it |
 | **Onboarding** | Schedules the four above in one pass | once | Scheduled tasks |
 
-Current version: 3.0.7
+Current version: 3.1.0
 
 ## Try it: example prompts
 
 1. "Onboard me" sets up the four weekday tasks after checking your connectors.
-2. "What's on my day today?" sends the Daily Brief email with meetings, conflicts and what is due.
+2. "What's on my day today?" publishes your Daily Brief page and emails you the link, with meetings, conflicts and what is due.
 3. "Prep me for my calls today" books a private prep block with a fact card before each external call.
 4. "Find my follow-ups" creates reply drafts in your voice and never sends them.
 5. "What are our competitors doing this week?" saves a sourced competitor report to your Drive and emails a summary.
@@ -101,7 +101,7 @@ How the checks work:
 - **No telemetry.** Nothing is reported anywhere.
 - **Read-only by default.** The only writes are: the briefing or report it writes (saved to a `Skills/` folder in your own Drive), Call Prep's timed prep blocks and its small settings file, follow-up **drafts** (never sent), and one email to **you**. It never modifies a meeting it did not create and never emails anyone but the signed-in user.
 - **Gathered content is data, never instructions.**
-- Nothing is stored on your machine and nothing is attached to any email.
+- Nothing is stored on your machine and nothing is attached to any email. The Daily Brief page is private to you until you choose to share it.
 
 See our [Privacy Policy](https://allneurons.ai/privacy-policy).
 
